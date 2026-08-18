@@ -1,0 +1,50 @@
+export const categories = [
+  {
+    id: "sorting",
+    name: "Sorting",
+    description: "Algorithms for ordering elements in a collection",
+    icon: "ArrowUpDown",
+  },
+  {
+    id: "searching",
+    name: "Searching",
+    description: "Algorithms for finding specific elements in a collection",
+    icon: "Search",
+  },
+  {
+    id: "graph",
+    name: "Graph",
+    description: "Algorithms for traversing and analyzing graph structures",
+    icon: "GitBranch",
+  },
+  {
+    id: "tree",
+    name: "Tree",
+    description: "Algorithms for working with tree data structures",
+    icon: "GitMerge",
+  },
+  {
+    id: "dynamic-programming",
+    name: "Dynamic Programming",
+    description: "Algorithms that break problems into overlapping subproblems",
+    icon: "Layers",
+  },
+  {
+    id: "greedy",
+    name: "Greedy",
+    description: "Algorithms that make locally optimal choices at each step",
+    icon: "Zap",
+  },
+  {
+    id: "divide-and-conquer",
+    name: "Divide & Conquer",
+    description: "Algorithms that break problems into smaller subproblems",
+    icon: "Split",
+  },
+];
+
+export const difficulties = {
+  easy: { label: "Easy", color: "success" },
+  medium: { label: "Medium", color: "warning" },
+  hard: { label: "Hard", color: "danger" },
+};
