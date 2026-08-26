@@ -6,6 +6,8 @@ import Container from "@/components/layout/Container";
 import { knownAlgorithms } from "@/data/algorithms/known";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import Link from "next/link";
+import { ShoppingCart } from "lucide-react";
 
 function KnownAlgorithmsContent() {
   const searchParams = useSearchParams();
@@ -34,6 +36,24 @@ function KnownAlgorithmsContent() {
           algorithms={filtered}
           emptyMessage="No algorithms found in this category."
         />
+
+        <div className="mt-12 text-center">
+          <div className="bg-gradient-to-br from-kitahub-navy to-purple-700 rounded-2xl p-8 text-white">
+            <ShoppingCart className="w-8 h-8 mx-auto mb-3 text-kitahub-gold" />
+            <h3 className="text-xl font-bold mb-2">Want All Implementations?</h3>
+            <p className="text-white/70 text-sm mb-5 max-w-md mx-auto">
+              Get production-ready code in JavaScript, Python, C++, Java, and more
+              for every algorithm.
+            </p>
+            <Link
+              href="/buy"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-kitahub-navy rounded-full font-semibold hover:bg-gray-50 transition-colors shadow-2xl"
+            >
+              <ShoppingCart className="w-4 h-4" />
+              Buy Algorithm Pack
+            </Link>
+          </div>
+        </div>
       </Container>
     </div>
   );

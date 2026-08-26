@@ -3,6 +3,8 @@ import { searchingAlgorithms } from "./searching";
 import { graphAlgorithms } from "./graph";
 import { treeAlgorithms } from "./tree";
 import { dpAlgorithms } from "./dynamic-programming";
+import { backtrackingAlgorithms } from "./backtracking";
+import { shufflingAlgorithms } from "./shuffling";
 
 export const knownAlgorithms = [
   ...sortingAlgorithms,
@@ -10,6 +12,8 @@ export const knownAlgorithms = [
   ...graphAlgorithms,
   ...treeAlgorithms,
   ...dpAlgorithms,
+  ...backtrackingAlgorithms,
+  ...shufflingAlgorithms,
 ];
 
 export function getKnownAlgorithmBySlug(slug) {

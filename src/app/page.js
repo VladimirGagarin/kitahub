@@ -6,6 +6,7 @@ import Features from "@/components/sections/Features";
 import CategoryExplorer from "@/components/sections/CategoryExplorer";
 import FeaturedAlgorithms from "@/components/sections/FeaturedAlgorithms";
 import CTA from "@/components/sections/CTA";
+import WelcomeOverlay from "@/components/layout/WelcomeOverlay";
 import { knownAlgorithms } from "@/data/algorithms/known";
 import { generatedAlgorithms } from "@/data/algorithms/generated";
 
@@ -15,6 +16,7 @@ export default function HomePage() {
 
   return (
     <>
+      <WelcomeOverlay />
       <Hero />
       <Stats />
       <Features />

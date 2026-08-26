@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { ChevronDown, Code } from "lucide-react";
+import { ChevronDown, Code, Lock } from "lucide-react";
 import { useLanguage, LANGUAGES } from "@/lib/language-context";
 
-export default function LanguageDropper({ variant = "default" }) {
+export default function LanguageDropper({ variant = "default", isGenerated = false }) {
   const { language, setLanguage, mounted } = useLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -38,6 +38,16 @@ export default function LanguageDropper({ variant = "default" }) {
       >
         <Code className={isCompact ? "w-3 h-3" : "w-4 h-4"} />
         <span>{current.label}</span>
+        {isGenerated && current.id === "pseudocode" && (
+          <span className="px-1.5 py-0.5 text-[9px] font-bold bg-green-500 text-white rounded-full leading-none">
+            FREE
+          </span>
+        )}
+        {isGenerated && current.id !== "pseudocode" && (
+          <span className="px-1.5 py-0.5 text-[9px] font-bold bg-amber-500 text-white rounded-full leading-none">
+            PAID
+          </span>
+        )}
         <ChevronDown
           className={`transition-transform duration-200 ${open ? "rotate-180" : ""} ${
             isCompact ? "w-3 h-3" : "w-4 h-4"
@@ -46,27 +56,41 @@ export default function LanguageDropper({ variant = "default" }) {
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 mt-2 w-52 bg-white dark:bg-gray-800 rounded-xl shadow-xl shadow-black/10 border border-gray-100 dark:border-gray-700 py-1 z-50 overflow-hidden">
-          {LANGUAGES.map((lang) => (
-            <button
-              key={lang.id}
-              onClick={() => {
-                setLanguage(lang.id);
-                setOpen(false);
-              }}
-              className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
-                language === lang.id
-                  ? "bg-kitahub-navy/10 dark:bg-kitahub-gold/10 text-kitahub-navy dark:text-kitahub-gold font-semibold"
-                  : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-              }`}
-            >
-              <span className="text-base">{lang.icon}</span>
-              <span>{lang.label}</span>
-              {language === lang.id && (
-                <span className="ml-auto w-2 h-2 rounded-full bg-kitahub-navy dark:bg-kitahub-gold" />
-              )}
-            </button>
-          ))}
+        <div className="absolute top-full left-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-xl shadow-xl shadow-black/10 border border-gray-100 dark:border-gray-700 py-1 z-50 overflow-hidden">
+          {LANGUAGES.map((lang) => {
+            const isFree = lang.id === "pseudocode";
+            return (
+              <button
+                key={lang.id}
+                onClick={() => {
+                  setLanguage(lang.id);
+                  setOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
+                  language === lang.id
+                    ? "bg-kitahub-navy/10 dark:bg-kitahub-gold/10 text-kitahub-navy dark:text-kitahub-gold font-semibold"
+                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                }`}
+              >
+                <span className="text-base">{lang.icon}</span>
+                <span>{lang.label}</span>
+                {isGenerated && (
+                  <span
+                    className={`ml-auto px-1.5 py-0.5 text-[9px] font-bold rounded-full leading-none ${
+                      isFree
+                        ? "bg-green-500 text-white"
+                        : "bg-amber-500 text-white"
+                    }`}
+                  >
+                    {isFree ? "FREE" : "PAID"}
+                  </span>
+                )}
+                {!isGenerated && language === lang.id && (
+                  <span className="ml-auto w-2 h-2 rounded-full bg-kitahub-navy dark:bg-kitahub-gold" />
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

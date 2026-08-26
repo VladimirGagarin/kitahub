@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Menu, X, Code, ChevronDown, Sparkles } from "lucide-react";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import LanguageDropper from "@/components/ui/LanguageDropper";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -46,11 +45,16 @@ export default function Navbar() {
               <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-white/20 to-transparent" />
             </div>
             <span
-              className={`text-xl font-bold tracking-tight transition-colors duration-300 ${
+              className={`font-mono text-xl font-bold tracking-tight transition-colors duration-300 ${
                 scrolled ? "text-kitahub-navy dark:text-white" : "text-white"
               }`}
             >
-              Kitahub
+              &lt;Kit
+              <span className="text-kitahub-gold">A</span>
+              <span className="bg-gradient-to-r from-kitahub-gold to-gray-400 dark:to-gray-300 bg-clip-text text-transparent">
+                H
+              </span>
+              ub /&gt;
             </span>
           </Link>
 
@@ -112,22 +116,20 @@ export default function Navbar() {
           </div>
 
           <div className="hidden lg:flex items-center gap-3">
-            <LanguageDropper variant="compact" />
             <ThemeToggle scrolled={scrolled} />
             <Link
-              href="/algorithms"
+              href="/buy"
               className={`px-5 py-2.5 text-sm font-semibold rounded-full transition-all duration-300 ${
                 scrolled
                   ? "bg-kitahub-navy dark:bg-kitahub-gold text-white hover:bg-kitahub-navy-light dark:hover:bg-kitahub-gold-light shadow-lg shadow-kitahub-navy/20 hover:shadow-kitahub-navy/30"
                   : "bg-white text-kitahub-navy hover:bg-white/90 shadow-lg shadow-black/10"
               }`}
             >
-              Get Started
+              Buy Algorithm
             </Link>
           </div>
 
           <div className="flex items-center gap-2 lg:hidden">
-            <LanguageDropper variant="compact" />
             <ThemeToggle scrolled={scrolled} />
             <button
               className={`p-2 rounded-lg transition-colors ${
@@ -177,11 +179,11 @@ export default function Navbar() {
             )}
             <div className="pt-3">
               <Link
-                href="/algorithms"
+                href="/buy"
                 className="block text-center px-5 py-3 bg-kitahub-navy text-white text-sm font-semibold rounded-full"
                 onClick={() => setMobileOpen(false)}
               >
-                Get Started
+                Buy Algorithm
               </Link>
             </div>
           </div>

@@ -28,7 +28,7 @@ export default function Footer() {
           <div className="col-span-2 md:col-span-1">
             <Link href="/" className="flex items-center gap-2 mb-4">
               <Code className="w-8 h-8 text-kitahub-gold" />
-              <span className="text-xl font-bold">Kitahub</span>
+              <span className="font-mono text-xl font-bold">&lt;Kit<span className="text-kitahub-gold">A</span><span className="bg-gradient-to-r from-kitahub-gold to-gray-400 dark:to-gray-300 bg-clip-text text-transparent">H</span>ub /&gt;</span>
             </Link>
             <p className="text-gray-400 text-sm mb-4">
               Professional algorithm library with animations, visualizations,

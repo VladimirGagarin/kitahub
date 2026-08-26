@@ -1,9 +1,12 @@
 import { getKnownAlgorithmBySlug } from "@/data/algorithms/known";
 import AlgorithmDetail from "@/components/algorithm/AlgorithmDetail";
+import LoadingAnimation from "@/components/layout/LoadingAnimation";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 export async function generateMetadata({ params }) {
-  const algorithm = getKnownAlgorithmBySlug(params.slug);
+  const { slug } = await params;
+  const algorithm = getKnownAlgorithmBySlug(slug);
   if (!algorithm) return { title: "Algorithm Not Found" };
 
   return {
@@ -12,12 +15,18 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default function KnownAlgorithmPage({ params }) {
-  const algorithm = getKnownAlgorithmBySlug(params.slug);
-
-  if (!algorithm) {
-    notFound();
-  }
-
+async function AlgorithmContent({ slug }) {
+  const algorithm = getKnownAlgorithmBySlug(slug);
+  if (!algorithm) notFound();
   return <AlgorithmDetail algorithm={algorithm} />;
+}
+
+export default async function KnownAlgorithmPage({ params }) {
+  const { slug } = await params;
+
+  return (
+    <Suspense fallback={<LoadingAnimation status="waiting" />}>
+      <AlgorithmContent slug={slug} />
+    </Suspense>
+  );
 }

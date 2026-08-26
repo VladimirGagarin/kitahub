@@ -6,6 +6,8 @@ import Container from "@/components/layout/Container";
 import { generatedAlgorithms } from "@/data/algorithms/generated";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import Link from "next/link";
+import { ShoppingCart } from "lucide-react";
 
 function GeneratedAlgorithmsContent() {
   const searchParams = useSearchParams();
@@ -35,6 +37,24 @@ function GeneratedAlgorithmsContent() {
           algorithms={filtered}
           emptyMessage="No generated algorithms found in this category."
         />
+
+        <div className="mt-12 text-center">
+          <div className="bg-gradient-to-br from-purple-500 to-kitahub-navy rounded-2xl p-8 text-white">
+            <ShoppingCart className="w-8 h-8 mx-auto mb-3 text-kitahub-gold" />
+            <h3 className="text-xl font-bold mb-2">Get Premium Algorithms</h3>
+            <p className="text-white/70 text-sm mb-5 max-w-md mx-auto">
+              Purchase AI-generated algorithms with full documentation,
+              test cases, and optimized code in 5 languages.
+            </p>
+            <Link
+              href="/buy"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-kitahub-navy rounded-full font-semibold hover:bg-gray-50 transition-colors shadow-2xl"
+            >
+              <ShoppingCart className="w-4 h-4" />
+              Buy Algorithm
+            </Link>
+          </div>
+        </div>
       </Container>
     </div>
   );

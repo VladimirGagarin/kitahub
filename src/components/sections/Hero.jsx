@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, Sparkles, Play } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import LanguageDropper from "@/components/ui/LanguageDropper";
 import { useLanguage } from "@/lib/language-context";
 
@@ -79,6 +79,162 @@ const fileNames = {
   java: "BubbleSort.java",
 };
 
+const TOKEN_COLORS = {
+  keyword: "#ff7b72",
+  string: "#a5d6ff",
+  number: "#79c0ff",
+  function: "#d2a8ff",
+  type: "#ffa657",
+  punctuation: "#8b949e",
+  plain: "#e6edf3",
+};
+
+const KEYWORDS = {
+  javascript: new Set([
+    "function", "const", "let", "var", "for", "if", "else", "return",
+    "while", "do", "switch", "case", "break", "continue", "new", "this",
+    "class", "extends", "import", "export", "default", "from", "of", "in",
+    "typeof", "instanceof", "true", "false", "null", "undefined",
+  ]),
+  python: new Set([
+    "def", "for", "if", "elif", "else", "return", "while", "class",
+    "import", "from", "in", "not", "and", "or", "is", "True", "False",
+    "None", "with", "as", "try", "except", "finally", "raise", "pass",
+    "lambda", "yield", "global", "nonlocal", "del", "assert",
+  ]),
+  cpp: new Set([
+    "int", "void", "float", "double", "char", "bool", "auto", "const",
+    "for", "while", "if", "else", "return", "class", "struct", "public",
+    "private", "protected", "virtual", "override", "new", "delete",
+    "true", "false", "nullptr", "sizeof", "typedef", "using", "namespace",
+    "include", "template", "typename", "switch", "case", "break", "continue",
+  ]),
+  java: new Set([
+    "public", "private", "protected", "static", "void", "int", "float",
+    "double", "char", "boolean", "long", "String", "class", "extends",
+    "implements", "new", "return", "if", "else", "for", "while", "do",
+    "switch", "case", "break", "continue", "true", "false", "null",
+    "this", "super", "final", "abstract", "interface", "import", "package",
+  ]),
+  pseudocode: new Set([
+    "PROCEDURE", "FUNCTION", "END", "FOR", "TO", "DO", "IF", "THEN",
+    "ELSE", "ELSE IF", "WHILE", "RETURN", "BEGIN", "LOOP", "REPEAT",
+    "UNTIL", "SWAP", "CALL", "CLASS", "METHOD", "IS", "OF", "IN",
+    "NOT", "AND", "OR", "TRUE", "FALSE", "NULL", "EMPTY",
+  ]),
+};
+
+const TYPES = new Set([
+  "vector", "int", "string", "bool", "double", "float", "char",
+  "ListNode", "TreeNode", "Map", "Set", "Queue", "Stack", "Pair",
+  "list", "dict", "set", "tuple", "array", "PriorityQueue",
+]);
+
+function tokenize(line, language) {
+  const tokens = [];
+  const keywords = KEYWORDS[language] || KEYWORDS.pseudocode;
+  let i = 0;
+
+  while (i < line.length) {
+    const ch = line[i];
+
+    if (ch === " ") {
+      let j = i;
+      while (j < line.length && line[j] === " ") j++;
+      tokens.push({ text: line.slice(i, j), type: "plain" });
+      i = j;
+      continue;
+    }
+
+    if (/[0-9]/.test(ch)) {
+      let j = i;
+      while (j < line.length && /[0-9.]/.test(line[j])) j++;
+      tokens.push({ text: line.slice(i, j), type: "number" });
+      i = j;
+      continue;
+    }
+
+    if (ch === '"' || ch === "'" || ch === "`") {
+      let j = i + 1;
+      while (j < line.length && line[j] !== ch) j++;
+      j++;
+      tokens.push({ text: line.slice(i, j), type: "string" });
+      i = j;
+      continue;
+    }
+
+    if (/[a-zA-Z_]/.test(ch)) {
+      let j = i;
+      while (j < line.length && /[a-zA-Z0-9_]/.test(line[j])) j++;
+      const word = line.slice(i, j);
+
+      if (keywords.has(word)) {
+        tokens.push({ text: word, type: "keyword" });
+      } else if (TYPES.has(word)) {
+        tokens.push({ text: word, type: "type" });
+      } else if (j < line.length && line[j] === "(") {
+        tokens.push({ text: word, type: "function" });
+      } else if (language === "pseudocode" && word === word.toUpperCase() && word.length > 1) {
+        tokens.push({ text: word, type: "keyword" });
+      } else {
+        tokens.push({ text: word, type: "plain" });
+      }
+      i = j;
+      continue;
+    }
+
+    if ("(){}[];:,.".includes(ch)) {
+      tokens.push({ text: ch, type: "punctuation" });
+      i++;
+      continue;
+    }
+
+    if ("=+-*/<>!&|%^~".includes(ch)) {
+      tokens.push({ text: ch, type: "punctuation" });
+      i++;
+      continue;
+    }
+
+    tokens.push({ text: ch, type: "plain" });
+    i++;
+  }
+
+  return tokens;
+}
+
+function SyntaxHighlightedLine({ line, charCount, language, showCursor }) {
+  const tokens = useMemo(() => tokenize(line, language), [line, language]);
+  let charsRendered = 0;
+  const spans = [];
+
+  for (let t = 0; t < tokens.length; t++) {
+    const token = tokens[t];
+    if (charsRendered >= charCount) break;
+
+    const remaining = charCount - charsRendered;
+    const visibleText = token.text.slice(0, remaining);
+    charsRendered += visibleText.length;
+
+    spans.push(
+      <span key={t} style={{ color: TOKEN_COLORS[token.type] || TOKEN_COLORS.plain }}>
+        {visibleText}
+      </span>
+    );
+  }
+
+  return (
+    <>
+      {spans}
+      {showCursor && (
+        <span
+          className="inline-block w-[2px] h-[14px] bg-kitahub-gold ml-0.5 align-middle"
+          style={{ animation: "typing-cursor 1s step-end infinite" }}
+        />
+      )}
+    </>
+  );
+}
+
 function TypingCode({ language }) {
   const codeLines = heroCodeSnippets[language] || heroCodeSnippets.pseudocode;
   const [visibleLines, setVisibleLines] = useState(0);
@@ -121,7 +277,7 @@ function TypingCode({ language }) {
       {codeLines.map((line, i) => {
         if (i > visibleLines) return null;
 
-        const displayText = i === visibleLines ? line.slice(0, currentChar) : line;
+        const charCount = i === visibleLines ? currentChar : line.length;
         const showCursor = i === visibleLines;
 
         return (
@@ -129,14 +285,13 @@ function TypingCode({ language }) {
             <span className="w-8 text-right pr-4 text-gray-600 select-none shrink-0">
               {i + 1}
             </span>
-            <span className="text-gray-300">
-              {displayText}
-              {showCursor && (
-                <span
-                  className="inline-block w-[2px] h-[14px] bg-kitahub-gold ml-0.5 align-middle"
-                  style={{ animation: "typing-cursor 1s step-end infinite" }}
-                />
-              )}
+            <span>
+              <SyntaxHighlightedLine
+                line={line}
+                charCount={charCount}
+                language={language}
+                showCursor={showCursor}
+              />
             </span>
           </div>
         );
@@ -150,10 +305,8 @@ export default function Hero() {
 
   return (
     <section className="relative min-h-screen flex items-center hero-mesh overflow-hidden">
-      {/* Grid overlay */}
       <div className="absolute inset-0 hero-grid" />
 
-      {/* Floating orbs */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-1/4 left-[15%] w-2 h-2 bg-kitahub-gold rounded-full animate-pulse-slow" />
         <div className="absolute top-1/3 right-[20%] w-1.5 h-1.5 bg-white rounded-full animate-float" />
@@ -164,7 +317,6 @@ export default function Hero() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20 lg:pt-40 lg:pb-32 w-full">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Left: Copy */}
           <div className="max-w-xl">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -239,7 +391,6 @@ export default function Hero() {
             </motion.div>
           </div>
 
-          {/* Right: Code Window */}
           <motion.div
             initial={{ opacity: 0, x: 40, rotateY: -10 }}
             animate={{ opacity: 1, x: 0, rotateY: 0 }}
@@ -277,7 +428,6 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Bottom gradient fade */}
       <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent" />
     </section>
   );

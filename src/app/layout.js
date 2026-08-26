@@ -2,6 +2,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/lib/theme-context";
 import { LanguageProvider } from "@/lib/language-context";
 import Navbar from "@/components/layout/Navbar";
+import LoadingBar from "@/components/layout/LoadingBar";
 import Footer from "@/components/layout/Footer";
 import "./globals.css";
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }) {
         <ThemeProvider>
           <LanguageProvider>
             <Navbar />
+            <LoadingBar />
             <main className="flex-1">{children}</main>
             <Footer />
           </LanguageProvider>
