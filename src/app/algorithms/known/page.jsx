@@ -2,6 +2,7 @@
 
 import AlgorithmGrid from "@/components/algorithm/AlgorithmGrid";
 import CategoryFilter from "@/components/algorithm/CategoryFilter";
+import PriceFilter from "@/components/algorithm/PriceFilter";
 import Container from "@/components/layout/Container";
 import { knownAlgorithms } from "@/data/algorithms/known";
 import { useSearchParams } from "next/navigation";
@@ -12,11 +13,19 @@ import { ShoppingCart } from "lucide-react";
 function KnownAlgorithmsContent() {
   const searchParams = useSearchParams();
   const category = searchParams.get("category") || "all";
+  const price = searchParams.get("price") || "all";
 
   const filtered =
     category === "all"
       ? knownAlgorithms
       : knownAlgorithms.filter((a) => a.category === category);
+
+  const priced =
+    price === "low"
+      ? filtered.filter((a) => (a.price != null ? a.price : 0) < 25)
+      : price === "high"
+      ? filtered.filter((a) => (a.price != null ? a.price : 0) >= 25)
+      : filtered;
 
   return (
     <div className="pt-24 pb-16">
@@ -27,13 +36,17 @@ function KnownAlgorithmsContent() {
           </h1>
           <p className="text-lg text-gray-600 dark:text-gray-400 mb-6">
             Classic computer science algorithms with detailed explanations and
-            interactive visualizations.
+            interactive visualizations. You know them — we customize &amp; modify
+            them for your needs ($10–25).
           </p>
-          <CategoryFilter activeCategory={category} />
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <CategoryFilter activeCategory={category} />
+            <PriceFilter activePrice={price} />
+          </div>
         </div>
 
         <AlgorithmGrid
-          algorithms={filtered}
+          algorithms={priced}
           emptyMessage="No algorithms found in this category."
         />
 

@@ -1,4 +1,5 @@
 import Container from "@/components/layout/Container";
+import KitAHub from "@/components/ui/KitAHub";
 import { Code, Brain, Zap, Shield } from "lucide-react";
 
 const features = [
@@ -30,11 +31,11 @@ export default function AboutPage() {
       <Container>
         <div className="max-w-3xl mx-auto">
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-6">
-            About Kitahub
+            About <KitAHub />
           </h1>
 
           <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
-            Kitahub is a professional algorithm library designed for modern developers.
+            <KitAHub /> is a professional algorithm library designed for modern developers.
             We combine classic computer science algorithms with AI-generated innovations,
             all presented with interactive visualizations and production-ready code.
           </p>

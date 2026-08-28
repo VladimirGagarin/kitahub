@@ -4,6 +4,7 @@ export const treeAlgorithms = [
     name: "Binary Search Tree",
     category: "tree",
     source: "known",
+    price: 18,
     description:
       "A binary tree data structure where each node has at most two children, with the left child containing values less than the parent and the right child containing values greater.",
     timeComplexity: "O(log n)",

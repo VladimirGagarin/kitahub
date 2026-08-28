@@ -6,6 +6,7 @@ import { ArrowRight, Sparkles, Play } from "lucide-react";
 import { useState, useEffect, useMemo } from "react";
 import LanguageDropper from "@/components/ui/LanguageDropper";
 import { useLanguage } from "@/lib/language-context";
+import KitAHub from "@/components/ui/KitAHub";
 
 const heroCodeSnippets = {
   pseudocode: [
@@ -349,7 +350,7 @@ export default function Hero() {
               className="text-lg text-white/60 mb-10 max-w-md leading-relaxed"
             >
               Explore classic algorithms with step-by-step visualizations, or
-              discover AI-generated solutions crafted by Kitahub.
+              discover AI-generated solutions crafted by <KitAHub />.
             </motion.p>
 
             <motion.div
@@ -370,7 +371,7 @@ export default function Hero() {
                 className="group inline-flex items-center gap-2.5 px-8 py-4 glass text-white rounded-full font-semibold text-base hover:bg-white/15 transition-all duration-300"
               >
                 <Play className="w-4 h-4" />
-                Kitahub Generated
+                <KitAHub /> Generated
               </Link>
             </motion.div>
 

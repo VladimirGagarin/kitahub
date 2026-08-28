@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
+import KitAHub from "@/components/ui/KitAHub";
 
 export default function CTA() {
   return (
@@ -33,7 +34,7 @@ export default function CTA() {
             </h2>
 
             <p className="text-lg text-white/50 mb-10 max-w-xl mx-auto">
-              Join thousands of developers who use Kitahub to learn, implement,
+              Join thousands of developers who use <KitAHub /> to learn, implement,
               and master algorithms every day.
             </p>
 
@@ -49,7 +50,7 @@ export default function CTA() {
                 href="/algorithms/generated"
                 className="inline-flex items-center gap-2.5 px-8 py-4 glass text-white rounded-full font-semibold text-base hover:bg-white/15 transition-all duration-300"
               >
-                Try Kitahub Generated
+                Try <KitAHub /> Generated
               </Link>
             </div>
           </div>

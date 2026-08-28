@@ -1,6 +1,7 @@
 export const sortingAlgorithms = [
   {
     slug: "bubble-sort",
+    price: 10,
     name: "Bubble Sort",
     category: "sorting",
     source: "known",
@@ -161,6 +162,7 @@ END PROCEDURE`,
   },
   {
     slug: "quick-sort",
+    price: 22,
     name: "Quick Sort",
     category: "sorting",
     source: "known",
@@ -373,6 +375,7 @@ private static int partition(int[] arr, int low, int high) {
   },
   {
     slug: "merge-sort",
+    price: 20,
     name: "Merge Sort",
     category: "sorting",
     source: "known",
@@ -602,6 +605,7 @@ private static void merge(int[] arr, int left, int mid, int right) {
   },
   {
     slug: "insertion-sort",
+    price: 12,
     name: "Insertion Sort",
     category: "sorting",
     source: "known",
@@ -768,6 +772,7 @@ END PROCEDURE`,
   },
   {
     slug: "counting-sort",
+    price: 14,
     name: "Counting Sort",
     category: "sorting",
     source: "known",
@@ -865,6 +870,7 @@ END PROCEDURE`,
   },
   {
     slug: "radix-sort",
+    price: 16,
     name: "Radix Sort",
     category: "sorting",
     source: "known",
@@ -971,3 +977,4 @@ def counting_sort_by_digit(arr, exp):
     },
   },
 ];
+

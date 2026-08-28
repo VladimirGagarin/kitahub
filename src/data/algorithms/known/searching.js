@@ -1,6 +1,7 @@
 export const searchingAlgorithms = [
   {
     slug: "binary-search",
+    price: 12,
     name: "Binary Search",
     category: "searching",
     source: "known",
@@ -200,6 +201,7 @@ END PROCEDURE`,
   },
   {
     slug: "linear-search",
+    price: 10,
     name: "Linear Search",
     category: "searching",
     source: "known",
@@ -352,3 +354,4 @@ END PROCEDURE`,
     },
   },
 ];
+

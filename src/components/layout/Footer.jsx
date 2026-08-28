@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Code } from "lucide-react";
 import { SiGithub, SiX } from "react-icons/si";
+import KitAHub from "@/components/ui/KitAHub";
 
 const footerLinks = {
   Algorithms: [
@@ -15,7 +16,7 @@ const footerLinks = {
     { href: "/algorithms/known?category=dynamic-programming", label: "Dynamic Programming" },
   ],
   Company: [
-    { href: "/about", label: "About Kitahub" },
+    { href: "/about", label: "About" },
     { href: "/about#contact", label: "Contact" },
   ],
 };
@@ -27,8 +28,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="col-span-2 md:col-span-1">
             <Link href="/" className="flex items-center gap-2 mb-4">
-              <Code className="w-8 h-8 text-kitahub-gold" />
-              <span className="font-mono text-xl font-bold">&lt;Kit<span className="text-kitahub-gold">A</span><span className="bg-gradient-to-r from-kitahub-gold to-gray-400 dark:to-gray-300 bg-clip-text text-transparent">H</span>ub /&gt;</span>
+              <KitAHub />
             </Link>
             <p className="text-gray-400 text-sm mb-4">
               Professional algorithm library with animations, visualizations,
@@ -64,7 +64,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-gray-800 mt-12 pt-8 text-center text-gray-500 text-sm">
-          &copy; {new Date().getFullYear()} Kitahub. All rights reserved.
+          &copy; {new Date().getFullYear()} <KitAHub />. All rights reserved.
         </div>
       </div>
     </footer>

@@ -4,6 +4,7 @@ export const backtrackingAlgorithms = [
     name: "N-Queens",
     category: "backtracking",
     source: "known",
+    price: 15,
     description:
       "A backtracking algorithm that places N chess queens on an N\u00D7N chessboard such that no two queens threaten each other — no two queens share the same row, column, or diagonal.",
     timeComplexity: "O(N!)",

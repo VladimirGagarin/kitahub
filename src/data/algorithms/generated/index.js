@@ -11,6 +11,7 @@ export const generatedAlgorithms = [
     difficulty: "hard",
     tags: ["pathfinding", "adaptive", "real-time", "optimization"],
     featured: true,
+    price: 49,
     generatedBy: "Kitahub AI",
     generationDate: "2024-01-15",
     code: {
@@ -269,6 +270,7 @@ END PROCEDURE`,
     difficulty: "hard",
     tags: ["clustering", "neural", "hybrid", "optimization"],
     featured: true,
+    price: 45,
     generatedBy: "Kitahub AI",
     generationDate: "2024-02-20",
     code: {
@@ -451,6 +453,7 @@ END PROCEDURE`,
     spaceComplexity: "O(n)",
     difficulty: "hard",
     tags: ["quantum", "parallel", "sorting", "experimental"],
+    price: 42,
     generatedBy: "Kitahub AI",
     generationDate: "2024-03-10",
     code: {

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
-import { ArrowRight, Clock, Database } from "lucide-react";
+import KitAHub from "@/components/ui/KitAHub";
+import PriceTag from "@/components/algorithm/PriceTag";
+import { ArrowRight, Clock, Database, ShoppingCart } from "lucide-react";
 
 export default function AlgorithmCard({ algorithm }) {
   const isGenerated = algorithm.source === "generated";
@@ -12,9 +14,12 @@ export default function AlgorithmCard({ algorithm }) {
         <div className="p-6">
           <div className="flex items-start justify-between mb-3">
             <Badge variant={isGenerated ? "generated" : "primary"}>
-              {isGenerated ? "Kitahub Generated" : algorithm.category}
+              {isGenerated ? <><KitAHub /> Generated</> : algorithm.category}
             </Badge>
-            {algorithm.featured && <Badge variant="gold">Featured</Badge>}
+            <div className="flex items-center gap-2">
+              {algorithm.price != null && <PriceTag price={algorithm.price} isGenerated={isGenerated} size="sm" />}
+              {algorithm.featured && <Badge variant="gold">Featured</Badge>}
+            </div>
           </div>
 
           <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
@@ -49,10 +54,24 @@ export default function AlgorithmCard({ algorithm }) {
         </div>
 
         <div className="px-6 py-4 bg-gray-50 dark:bg-gray-900 border-t border-gray-100 dark:border-gray-700">
-          <span className="flex items-center gap-2 text-kitahub-navy dark:text-kitahub-gold text-sm font-semibold group">
-            View Details
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-          </span>
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-2 text-kitahub-navy dark:text-kitahub-gold text-sm font-semibold group">
+              View Details
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </span>
+            {algorithm.price != null && (
+              <span
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.location.href = `/buy?buying=${algorithm.slug}`;
+                }}
+                className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-kitahub-navy dark:bg-kitahub-gold text-white dark:text-gray-900 hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                <ShoppingCart className="w-3.5 h-3.5" />
+                Buy — ${algorithm.price}
+              </span>
+            )}
+          </div>
         </div>
       </Card>
     </Link>

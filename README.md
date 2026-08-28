@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Kitahub
+
+An interactive algorithm library and marketplace for modern developers. Explore classic computer-science algorithms with animated visualizations, plus AI-generated innovations — and purchase production-ready implementations tailored to your needs.
+
+## Features
+
+- **22 algorithms** across 7 categories (19 known + 3 AI-generated)
+- **Interactive visualizations** and step-by-step walkthroughs
+- **Knowledge puzzles** with real-world, math, science & logic scenarios
+- **5 languages** per algorithm: Pseudocode, JavaScript, Python, C++, Java
+- **Market page** with buy/confirm flow and price tags
+- **Authentication** via Auth.js v5 (Google / Apple / Microsoft + Dev Login)
+- **Persistence** via Prisma 7 + SQLite
+
+## Tech Stack
+
+- Next.js 16 (App Router, Turbopack) · React 19
+- Tailwind CSS v4 · Framer Motion · Zustand
+- Auth.js v5 (`next-auth@beta`) · Prisma 7 · better-sqlite3
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
+# create your .env.local (see Env Variables below)
+npx prisma generate
+npx prisma db push
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Env Variables
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Create `.env.local` at the project root with:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+DATABASE_URL="file:./dev.db"
+AUTH_SECRET="<generate one, e.g. npx auth secret>"
+AUTH_URL="http://localhost:3000"
 
-## Learn More
+# OAuth providers (optional for dev — Dev Login works without them)
+AUTH_GOOGLE_ID=
+AUTH_GOOGLE_SECRET=
+AUTH_APPLE_ID=
+AUTH_APPLE_SECRET=
+AUTH_MICROSOFT_ENTRA_ID_ID=
+AUTH_MICROSOFT_ENTRA_ID_SECRET=
+AUTH_MICROSOFT_ENTRA_ID_ISSUER=
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Saving to GitHub
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+To back up the project source to GitHub (this app is full-stack and cannot be
+deployed to GitHub Pages), run:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run backup
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This stages all changes, commits with a timestamp, and pushes to the `origin`
+remote.

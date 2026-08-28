@@ -4,6 +4,7 @@ export const dpAlgorithms = [
     name: "Fibonacci Sequence",
     category: "dynamic-programming",
     source: "known",
+    price: 10,
     description:
       "A classic dynamic programming example that calculates Fibonacci numbers using memoization to avoid redundant calculations.",
     timeComplexity: "O(n)",
@@ -174,6 +175,7 @@ public static int fibonacci(int n) {
     name: "0/1 Knapsack Problem",
     category: "dynamic-programming",
     source: "known",
+    price: 24,
     description:
       "Given a set of items, each with a weight and a value, determine which items to include in a collection so that the total weight is less than or equal to a given limit and the total value is as large as possible.",
     timeComplexity: "O(nW)",
@@ -376,6 +378,7 @@ END PROCEDURE`,
     name: "Longest Common Subsequence",
     category: "dynamic-programming",
     source: "known",
+    price: 20,
     description:
       "A dynamic programming algorithm that finds the longest subsequence present in both sequences in the same relative order, but not necessarily contiguous.",
     timeComplexity: "O(m \u00D7 n)",

@@ -4,6 +4,7 @@ export const shufflingAlgorithms = [
     name: "Fisher-Yates Shuffle",
     category: "shuffling",
     source: "known",
+    price: 12,
     description:
       "An algorithm for generating a random permutation of a finite sequence, producing an unbiased shuffle where every permutation is equally likely.",
     timeComplexity: "O(n)",

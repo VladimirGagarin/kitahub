@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, X, Sparkles, Shield, ShoppingCart } from "lucide-react";
 import { generatedAlgorithms } from "@/data/algorithms/generated";
 import SkipConfirm from "@/components/ui/SkipConfirm";
+import KitAHub from "@/components/ui/KitAHub";
 
 const PROCEDURES = ["greeting", "latest", "privacy", "buy"];
 
@@ -34,9 +35,7 @@ function GreetingProcedure() {
         className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white mb-3"
       >
         Welcome to{" "}
-        <span className="bg-gradient-to-r from-kitahub-gold via-amber-400 to-kitahub-blue bg-clip-text text-transparent">
-          KitAHub
-        </span>
+        <KitAHub gradient />
       </motion.h1>
       <motion.p
         initial={{ opacity: 0, y: 20 }}
@@ -347,9 +346,7 @@ export default function WelcomeOverlay() {
         className="fixed inset-0 z-[80] bg-white dark:bg-gray-950 flex flex-col"
       >
         <div className="absolute top-4 left-4 sm:top-6 sm:left-8">
-          <span className="text-lg font-black text-gray-900 dark:text-white font-mono">
-            Kit<span className="text-kitahub-gold">A</span>Hub
-          </span>
+          <KitAHub />
         </div>
 
         <div className="absolute top-4 right-4 sm:top-6 sm:right-8">

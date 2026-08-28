@@ -8,6 +8,8 @@ import CodeBlock from "@/components/algorithm/CodeBlock";
 import ComplexityBadge from "@/components/algorithm/ComplexityBadge";
 import LanguageDropper from "@/components/ui/LanguageDropper";
 import PuzzleCard from "@/components/algorithm/PuzzleCard";
+import PriceTag from "@/components/algorithm/PriceTag";
+import KitAHub from "@/components/ui/KitAHub";
 import { ArrowLeft, Calendar, User, Sparkles, Lock, ShoppingCart, ChevronRight, Puzzle } from "lucide-react";
 import Link from "next/link";
 import { useLanguage, LANGUAGES } from "@/lib/language-context";
@@ -61,11 +63,14 @@ export default function AlgorithmDetail({ algorithm }) {
           >
             <div className="flex flex-wrap items-center gap-3 mb-4">
               <Badge variant={isGenerated ? "generated" : "primary"}>
-                {isGenerated ? "Kitahub Generated" : algorithm.category}
+                {isGenerated ? <><KitAHub /> Generated</> : algorithm.category}
               </Badge>
               {algorithm.featured && <Badge variant="gold">Featured</Badge>}
               {isGenerated && algorithm.confidenceScore && (
                 <Badge variant="info">Confidence: {algorithm.confidenceScore}%</Badge>
+              )}
+              {algorithm.price != null && (
+                <PriceTag price={algorithm.price} isGenerated={isGenerated} />
               )}
             </div>
 
@@ -194,7 +199,7 @@ export default function AlgorithmDetail({ algorithm }) {
               <CodeBlock key={language} code={codeForLanguage} language={langLabel} autoPlay />
             )}
 
-            <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-dashed border-gray-300 dark:border-gray-600 flex items-center justify-between">
+            <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-dashed border-gray-300 dark:border-gray-600 flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-3">
                 <Lock className="w-5 h-5 text-gray-400" />
                 <div>
@@ -203,11 +208,18 @@ export default function AlgorithmDetail({ algorithm }) {
                   </p>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
                     Get production-ready implementations in all 5 languages
+                    {algorithm.price != null && (
+                      <span className="ml-2">· <PriceTag price={algorithm.price} isGenerated={isGenerated} size="sm" /></span>
+                    )}
                   </p>
                 </div>
               </div>
-              <Link href="/buy" className="px-4 py-2 text-xs font-semibold bg-kitahub-navy dark:bg-kitahub-gold text-white dark:text-gray-900 rounded-full hover:opacity-90 transition-opacity">
-                Buy Algorithm
+              <Link
+                href={`/buy?buying=${algorithm.slug}`}
+                className="px-4 py-2 text-xs font-semibold bg-kitahub-navy dark:bg-kitahub-gold text-white dark:text-gray-900 rounded-full hover:opacity-90 transition-opacity inline-flex items-center gap-1.5"
+              >
+                <ShoppingCart className="w-3.5 h-3.5" />
+                Buy for ${algorithm.price != null ? algorithm.price : "--"}
               </Link>
             </div>
           </motion.section>
@@ -225,16 +237,23 @@ export default function AlgorithmDetail({ algorithm }) {
                 <h3 className="text-2xl font-bold mb-2">
                   Get All Implementations
                 </h3>
-                <p className="text-white/70 mb-6 max-w-md mx-auto">
+                <p className="text-white/70 mb-3 max-w-md mx-auto">
                   Unlock production-ready code for <strong>{algorithm.name}</strong>{" "}
                   in JavaScript, Python, C++, Java — with test cases and documentation.
                 </p>
+                <div className="text-white text-sm mb-6">
+                  You know this classic — we customize &amp; modify it for{" "}
+                  <span className="inline-flex items-center gap-1 bg-white/20 rounded-full px-2 py-0.5 font-bold">
+                    ${algorithm.price != null ? algorithm.price : "--"}
+                  </span>{" "}
+                  tailored to your needs.
+                </div>
                 <Link
-                  href="/buy"
+                  href={`/buy?buying=${algorithm.slug}`}
                   className="inline-flex items-center gap-2 px-8 py-3 bg-white text-kitahub-navy rounded-full font-semibold hover:bg-gray-50 transition-colors shadow-2xl"
                 >
                   <ShoppingCart className="w-5 h-5" />
-                  Buy Algorithm Pack
+                  Customize &amp; Buy — ${algorithm.price != null ? algorithm.price : "--"}
                 </Link>
               </div>
             </motion.section>
@@ -254,18 +273,18 @@ export default function AlgorithmDetail({ algorithm }) {
                   Get This Algorithm
                 </h3>
                 <p className="text-white/70 mb-6 max-w-md mx-auto">
-                  Purchase the complete, production-ready implementation of{" "}
-                  <strong>{algorithm.name}</strong> with full documentation,
-                  test cases, and optimized code.
+                  Purchase the complete implementation of{" "}
+                  <strong>{algorithm.name}</strong> — tailored to suit your data,
+                  with full documentation, test cases, and optimized code.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-4">
-                  <Link href="/buy" className="inline-flex items-center gap-2 px-8 py-3 bg-white text-kitahub-navy rounded-full font-semibold hover:bg-gray-50 transition-colors shadow-2xl">
+                  <Link href={`/buy?buying=${algorithm.slug}`} className="inline-flex items-center gap-2 px-8 py-3 bg-white text-kitahub-navy rounded-full font-semibold hover:bg-gray-50 transition-colors shadow-2xl">
                     <ShoppingCart className="w-5 h-5" />
-                    Buy Algorithm — $29
+                    Buy Algorithm — ${algorithm.price != null ? algorithm.price : "--"}
                   </Link>
-                  <button className="inline-flex items-center gap-2 px-8 py-3 glass text-white rounded-full font-semibold hover:bg-white/15 transition-colors">
+                  <Link href={`/buy?sale=${algorithm.slug}`} className="inline-flex items-center gap-2 px-8 py-3 glass text-white rounded-full font-semibold hover:bg-white/15 transition-colors">
                     Request Custom
-                  </button>
+                  </Link>
                 </div>
                 <p className="text-white/40 text-xs mt-4">
                   Includes pseudocode, JavaScript, Python, C++, and Java implementations

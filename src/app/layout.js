@@ -1,9 +1,10 @@
+import { Suspense } from "react";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/lib/theme-context";
 import { LanguageProvider } from "@/lib/language-context";
-import Navbar from "@/components/layout/Navbar";
+import SessionProviders from "@/components/auth/SessionProviders";
+import LayoutShell from "@/components/layout/LayoutShell";
 import LoadingBar from "@/components/layout/LoadingBar";
-import Footer from "@/components/layout/Footer";
 import "./globals.css";
 
 const inter = Inter({
@@ -30,10 +31,14 @@ export default function RootLayout({ children }) {
       <body className="min-h-screen flex flex-col font-sans antialiased">
         <ThemeProvider>
           <LanguageProvider>
-            <Navbar />
-            <LoadingBar />
-            <main className="flex-1">{children}</main>
-            <Footer />
+            <SessionProviders>
+              <LayoutShell>
+                <Suspense>
+                  <LoadingBar />
+                </Suspense>
+                <main className="flex-1">{children}</main>
+              </LayoutShell>
+            </SessionProviders>
           </LanguageProvider>
         </ThemeProvider>
       </body>

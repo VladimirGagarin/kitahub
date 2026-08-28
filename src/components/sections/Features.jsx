@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Eye, Code, Brain, Zap, Shield, Layers } from "lucide-react";
+import KitAHub from "@/components/ui/KitAHub";
 
 const features = [
   {
@@ -25,8 +26,9 @@ const features = [
   {
     icon: Brain,
     title: "AI-Generated Algorithms",
-    description:
-      "Explore novel algorithms created by Kitahub AI. Pushing the boundaries of what's possible with machine learning.",
+    description: (
+      <>Explore novel algorithms created by <KitAHub /> AI. Pushing the boundaries of what&apos;s possible with machine learning.</>
+    ),
     color: "from-purple-500 to-violet-600",
     iconBg: "bg-purple-50 dark:bg-purple-500/10",
     iconColor: "text-purple-500",
@@ -72,7 +74,7 @@ export default function Features() {
           className="text-center mb-16"
         >
           <span className="inline-block text-sm font-semibold text-kitahub-navy dark:text-kitahub-gold uppercase tracking-wider mb-3">
-            Why Kitahub
+            Why <KitAHub />
           </span>
           <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">
             Everything you need to master algorithms

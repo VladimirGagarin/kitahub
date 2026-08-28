@@ -1,6 +1,7 @@
 export const graphAlgorithms = [
   {
     slug: "bfs",
+    price: 18,
     name: "Breadth-First Search",
     category: "graph",
     source: "known",
@@ -215,6 +216,7 @@ def bfs(graph, start):
   },
   {
     slug: "dfs",
+    price: 18,
     name: "Depth-First Search",
     category: "graph",
     source: "known",
@@ -403,6 +405,7 @@ private static void dfsHelper(List<List<Integer>> graph, int vertex,
   },
   {
     slug: "dijkstras-algorithm",
+    price: 25,
     name: "Dijkstra's Algorithm",
     category: "graph",
     source: "known",
@@ -600,6 +603,7 @@ def dijkstra(graph, source):
   },
   {
     slug: "kruskals-algorithm",
+    price: 25,
     name: "Kruskal's MST",
     category: "graph",
     source: "known",
@@ -777,6 +781,7 @@ private static int find(int[] parent, int x) {
   },
   {
     slug: "topological-sort",
+    price: 16,
     name: "Topological Sort",
     category: "graph",
     source: "known",
@@ -965,3 +970,4 @@ def topological_sort(V, edges):
     },
   },
 ];
+

@@ -36,6 +36,13 @@ yarn-error.log*
 # vercel
 .vercel
 
+# prisma / sqlite local db
+*.db
+*.db-journal
+prisma/*.db
+prisma/dev.db
+*.db-journal
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

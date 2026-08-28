@@ -1,14 +1,14 @@
 "use client";
 
+import KitAHub from "@/components/ui/KitAHub";
+
 export default function LoadingAnimation({ status = "waiting" }) {
   const text = status === "waiting" ? "Loading" : "Just a moment";
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-6">
       <div className="flex items-center gap-1 font-mono font-black text-2xl text-gray-900 dark:text-white">
-        <span>Kit</span>
-        <span className="text-kitahub-gold">A</span>
-        <span>Hub</span>
+        <KitAHub size="lg" />
       </div>
 
       <div className="flex items-center gap-2">
