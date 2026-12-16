@@ -12,6 +12,8 @@ const categories = [
   { id: "dynamic-programming", label: "Dynamic Programming" },
   { id: "greedy", label: "Greedy" },
   { id: "divide-and-conquer", label: "Divide & Conquer" },
+  { id: "backtracking", label: "Backtracking" },
+  { id: "shuffling", label: "Shuffling" },
 ];
 
 export default function CategoryFilter({ activeCategory = "all" }) {

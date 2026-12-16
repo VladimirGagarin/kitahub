@@ -6,11 +6,15 @@ import { X, ShoppingCart, CheckCircle, Loader } from "lucide-react";
 import KitAHub from "@/components/ui/KitAHub";
 import { resolvePurchase } from "@/app/actions";
 
-export default function ConfirmPurchase({ open, onClose, algorithm, onPurchased }) {
+export default function ConfirmPurchase({ open, onClose, algorithm, onPurchased, onConfirm }) {
   const [status, setStatus] = useState("idle"); // idle | loading | done | error
 
   const handleConfirm = async () => {
     if (!algorithm) return;
+    if (onConfirm) {
+      onConfirm();
+      return;
+    }
     setStatus("loading");
     try {
       const result = await resolvePurchase(algorithm.slug);

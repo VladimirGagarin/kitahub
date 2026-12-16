@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Code, Lock } from "lucide-react";
 import { useLanguage, LANGUAGES } from "@/lib/language-context";
 
-export default function LanguageDropper({ variant = "default", isGenerated = false }) {
+export default function LanguageDropper({ variant = "default", isGenerated = false, onSelectPaid }) {
   const { language, setLanguage, mounted } = useLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -63,7 +63,11 @@ export default function LanguageDropper({ variant = "default", isGenerated = fal
               <button
                 key={lang.id}
                 onClick={() => {
-                  setLanguage(lang.id);
+                  if (lang.id === "pseudocode") {
+                    setLanguage(lang.id);
+                  } else {
+                    onSelectPaid?.(lang.id);
+                  }
                   setOpen(false);
                 }}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${

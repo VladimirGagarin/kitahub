@@ -5,6 +5,8 @@ import { treeAlgorithms } from "./tree";
 import { dpAlgorithms } from "./dynamic-programming";
 import { backtrackingAlgorithms } from "./backtracking";
 import { shufflingAlgorithms } from "./shuffling";
+import { greedyAlgorithms } from "./greedy";
+import { divideAndConquerAlgorithms } from "./divide-and-conquer";
 
 export const knownAlgorithms = [
   ...sortingAlgorithms,
@@ -14,6 +16,8 @@ export const knownAlgorithms = [
   ...dpAlgorithms,
   ...backtrackingAlgorithms,
   ...shufflingAlgorithms,
+  ...greedyAlgorithms,
+  ...divideAndConquerAlgorithms,
 ];
 
 export function getKnownAlgorithmBySlug(slug) {

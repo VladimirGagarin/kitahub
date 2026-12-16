@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 import KitAHub from "@/components/ui/KitAHub";
@@ -6,6 +9,7 @@ import PriceTag from "@/components/algorithm/PriceTag";
 import { ArrowRight, Clock, Database, ShoppingCart } from "lucide-react";
 
 export default function AlgorithmCard({ algorithm }) {
+  const router = useRouter();
   const isGenerated = algorithm.source === "generated";
 
   return (
@@ -63,7 +67,8 @@ export default function AlgorithmCard({ algorithm }) {
               <span
                 onClick={(e) => {
                   e.preventDefault();
-                  window.location.href = `/buy?buying=${algorithm.slug}`;
+                  e.stopPropagation();
+                  router.push(`/buy?buying=${algorithm.slug}`);
                 }}
                 className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-kitahub-navy dark:bg-kitahub-gold text-white dark:text-gray-900 hover:opacity-90 transition-opacity cursor-pointer"
               >

@@ -353,5 +353,112 @@ END PROCEDURE`,
       ],
     },
   },
-];
+  {
+    slug: "jump-search",
+    price: 10,
+    name: "Jump Search",
+    category: "searching",
+    source: "known",
+    description: "Searches a sorted array by jumping ahead fixed blocks, then linearly scanning within the identified block.",
+    timeComplexity: "O(sqrt(n))",
+    spaceComplexity: "O(1)",
+    difficulty: "easy",
+    tags: ["sorted-input", "block-search"],
+    code: {
+      pseudocode: `PROCEDURE JumpSearch(A, target)
+  n = LENGTH(A); step = FLOOR(SQRT(n)); prev = 0
+  WHILE A[MIN(step,n)-1] < target DO
+    prev = step; step = step + FLOOR(SQRT(n))
+    IF prev >= n THEN RETURN -1 END IF
+  END WHILE
+  FOR i = prev TO MIN(step,n)-1 DO
+    IF A[i] = target THEN RETURN i END IF
+  END FOR
+  RETURN -1
+END PROCEDURE`,
+      javascript: `function jumpSearch(arr, target) {
+  const n = arr.length; let step = Math.floor(Math.sqrt(n)); let prev = 0;
+  while (arr[Math.min(step, n) - 1] < target) { prev = step; step += Math.floor(Math.sqrt(n)); if (prev >= n) return -1; }
+  for (let i = prev; i < Math.min(step, n); i++) if (arr[i] === target) return i;
+  return -1;
+}`,
+      python: `import math
+def jump_search(arr, target):
+    n=len(arr); step=int(math.sqrt(n)); prev=0
+    while arr[min(step,n)-1] < target:
+        prev=step; step+=int(math.sqrt(n))
+        if prev>=n: return -1
+    for i in range(prev, min(step,n)):
+        if arr[i]==target: return i
+    return -1`,
+      cpp: `int jumpSearch(vector<int>& a,int t){int n=a.size(),step=sqrt(n),prev=0; while(a[min(step,n)-1]<t){prev=step; step+=sqrt(n); if(prev>=n) return -1;} for(int i=prev;i<min(step,n);i++) if(a[i]==t) return i; return -1;`,
+      java: `static int jumpSearch(int[] a,int t){int n=a.length,step=(int)Math.sqrt(n),prev=0; while(a[Math.min(step,n)-1]<t){prev=step; step+=(int)Math.sqrt(n); if(prev>=n) return -1;} for(int i=prev;i<Math.min(step,n);i++) if(a[i]==t) return i; return -1;}`
+    },
+    steps: [
+      { data:[0,1,1,2,3,5,8,13,21,34,55,89], highlighted:[3,7,11], description:"Jump by blocks of size 3" },
+      { data:[0,1,1,2,3,5,8,13,21,34,55,89], highlighted:[8,9], description:"Linear scan inside block" },
+      { data:[0,1,1,2,3,5,8,13,21,34,55,89], highlighted:[9], sorted:[9], description:"Found target" }
+    ],
+    content: {
+      whatItSolves: "Jump Search finds an element in a sorted array faster than linear search by skipping ahead in fixed-size blocks, then scanning only one block.",
+      inputOutput: [{input:"[0,1,1,2,3,5,8,13,21,34,55,89], target=34", output:"9"},{input:"[1,2,3,4,5], target=6", output:"-1"}],
+      howItWorks: "Pick block size m (often sqrt(n)). Jump indices 0,m,2m,... until a value >= target or end. Then linearly scan the previous block. Optimal block size is sqrt(n).",
+      puzzles: [
+        {category:"reality",scenario:"A dictionary has 1000 pages. You flip 32 pages at a time until you pass the word, then flip back one block and scan page by page. What is this?",options:[{label:"A",text:"Binary Search"},{label:"B",text:"Jump Search"},{label:"C",text:"Linear Search"},{label:"D",text:"Hashing"}],correctLabel:"B",explanation:"Jumping fixed blocks then scanning locally is jump search; block size sqrt(1000) ~= 32 is optimal.",vizData:[1,4,7,10,13,16],vizSteps:[{data:[1,4,7,10,13,16],highlighted:[2],description:"Jump to index 2"},{data:[1,4,7,10,13,16],highlighted:[4],description:"Jump past target"},{data:[1,4,7,10,13,16],sorted:[3],description:"Scan block, find 10"}]},
+        {category:"math",scenario:"For n=100 sorted elements, optimal jump size is?",options:[{label:"A",text:"10"},{label:"B",text:"50"},{label:"C",text:"1"},{label:"D",text:"100"}],correctLabel:"A",explanation:"Optimal jump size is sqrt(n) = sqrt(100) = 10, balancing jumps and linear scan.",vizData:[100,10],vizSteps:[{data:[100,10],highlighted:[0],description:"n=100"},{data:[100,10],sorted:[1],description:"sqrt(100)=10"}]},
+        {category:"science",scenario:"A sensor log is sorted by timestamp. You can skip-read chunks cheaply but random access is costly. Why might jump search help?",options:[{label:"A",text:"It uses sequential jumps then a small local scan"},{label:"B",text:"It needs random midpoints only"},{label:"C",text:"It sorts the log"},{label:"D",text:"It uses hashing"}],correctLabel:"A",explanation:"Jump search accesses data in forward jumps, which can be friendlier than binary search's random jumps on some storage.",vizData:[1,2,3,4,5,6],vizSteps:[{data:[1,2,3,4,5,6],highlighted:[2],description:"Jump forward"},{data:[1,2,3,4,5,6],highlighted:[4],description:"Next jump"},{data:[1,2,3,4,5,6],sorted:[3],description:"Local scan"}]},
+        {category:"logic",scenario:"When is jump search worse than binary search?",options:[{label:"A",text:"When array is sorted and random access is cheap"},{label:"B",text:"When array is unsorted"},{label:"C",text:"Never"},{label:"D",text:"When n is 1"}],correctLabel:"A",explanation:"Binary search is O(log n) vs jump search O(sqrt(n)) when random access is cheap; jump search is mainly useful when backward jumps are costly.",vizData:[10,3],vizSteps:[{data:[10,3],highlighted:[0],description:"O(sqrt(n)) steps"},{data:[10,3],highlighted:[1],description:"O(log n) better here"}]}
+      ]
+    }
+  },
+  {
+    slug: "interpolation-search",
+    price: 14,
+    name: "Interpolation Search",
+    category: "searching",
+    source: "known",
+    description: "An improved binary search for uniformly distributed sorted data that estimates the target position by value.",
+    timeComplexity: "O(log log n)",
+    spaceComplexity: "O(1)",
+    difficulty: "medium",
+    tags: ["sorted-input", "uniform-distribution", "probing"],
+    code: {
+      pseudocode: `PROCEDURE InterpolationSearch(A, target)
+  lo = 0; hi = LENGTH(A)-1
+  WHILE lo <= hi AND target >= A[lo] AND target <= A[hi] DO
+    IF A[lo] = A[hi] THEN IF A[lo]=target RETURN lo ELSE RETURN -1 END IF
+    pos = lo + FLOOR((target-A[lo])*(hi-lo)/(A[hi]-A[lo]))
+    IF A[pos] = target THEN RETURN pos
+    ELSE IF A[pos] < target THEN lo = pos+1
+    ELSE hi = pos-1 END IF
+  END WHILE
+  RETURN -1
+END PROCEDURE`,
+      javascript: `function interpolationSearch(arr, target){ let lo=0,hi=arr.length-1; while(lo<=hi && target>=arr[lo] && target<=arr[hi]){ if(arr[lo]===arr[hi]) return arr[lo]===target?lo:-1; const pos=lo+Math.floor(((target-arr[lo])*(hi-lo))/(arr[hi]-arr[lo])); if(arr[pos]===target) return pos; if(arr[pos]<target) lo=pos+1; else hi=pos-1; } return -1; }`,
+      python: `def interpolation_search(arr,target):
+    lo,hi=0,len(arr)-1
+    while lo<=hi and target>=arr[lo] and target<=arr[hi]:
+        if arr[lo]==arr[hi]: return lo if arr[lo]==target else -1
+        pos=lo+((target-arr[lo])*(hi-lo)//(arr[hi]-arr[lo]))
+        if arr[pos]==target: return pos
+        if arr[pos]<target: lo=pos+1
+        else: hi=pos-1
+    return -1`,
+      cpp: `int interpolationSearch(vector<int>& a,int t){int lo=0,hi=a.size()-1; while(lo<=hi&&t>=a[lo]&&t<=a[hi]){ if(a[lo]==a[hi]) return a[lo]==t?lo:-1; int pos=lo+((double)(t-a[lo])*(hi-lo)/(a[hi]-a[lo])); if(a[pos]==t) return pos; if(a[pos]<t) lo=pos+1; else hi=pos-1;} return -1;`,
+      java: `static int interpolationSearch(int[] a,int t){int lo=0,hi=a.length-1; while(lo<=hi&&t>=a[lo]&&t<=a[hi]){ if(a[lo]==a[hi]) return a[lo]==t?lo:-1; int pos=lo+((t-a[lo])*(hi-lo))/(a[hi]-a[lo]); if(a[pos]==t) return pos; if(a[pos]<t) lo=pos+1; else hi=pos-1;} return -1;}`
+    },
+    steps:[{data:[10,20,30,40,50,60,70],highlighted:[4],description:"Estimate position by value"},{data:[10,20,30,40,50,60,70],highlighted:[4],sorted:[4],description:"Found in one probe"}],
+    content:{
+      whatItSolves:"Interpolation Search speeds up search on uniformly distributed sorted arrays by guessing where the target should be, like looking up a name in a phone book.",
+      inputOutput:[{input:"[10,20,30,40,50], target=40",output:"3"},{input:"[1,3,5,7,9], target=4",output:"-1"}],
+      howItWorks:"Instead of always checking the middle, estimate position using linear interpolation: pos = lo + (target-arr[lo])*(hi-lo)/(arr[hi]-arr[lo]). Then narrow range like binary search.",
+      puzzles:[
+        {category:"reality",scenario:"Looking for 'Smith' in a phone book, you open near the end of S section, not the middle. Which search mimics this?",options:[{label:"A",text:"Linear Search"},{label:"B",text:"Interpolation Search"},{label:"C",text:"DFS"},{label:"D",text:"Bubble Sort"}],correctLabel:"B",explanation:"Interpolation search estimates position based on value distribution, like human dictionary lookup.",vizData:[10,20,30,40,50],vizSteps:[{data:[10,20,30,40,50],highlighted:[3],description:"Target 40 estimated near index 3"},{data:[10,20,30,40,50],sorted:[3],description:"Found quickly"}]},
+        {category:"math",scenario:"For uniformly distributed data, average time complexity is?",options:[{label:"A",text:"O(log log n)"},{label:"B",text:"O(n)"},{label:"C",text:"O(1)"},{label:"D",text:"O(n log n)"}],correctLabel:"A",explanation:"Uniform distribution gives expected O(log log n) probes, better than binary search's O(log n).",vizData:[1000],vizSteps:[{data:[1000],highlighted:[0],description:"Large uniform array"},{data:[1000],sorted:[0],description:"Very few probes on average"}]},
+        {category:"science",scenario:"Sensor readings are evenly spaced temperatures 0..100. Why is interpolation search good here?",options:[{label:"A",text:"Values are uniformly distributed"},{label:"B",text:"Data is unsorted"},{label:"C",text:"Values are random strings"},{label:"D",text:"It works only on graphs"}],correctLabel:"A",explanation:"Uniform distribution makes the position estimate accurate.",vizData:[0,25,50,75,100],vizSteps:[{data:[0,25,50,75,100],highlighted:[3],description:"Looking for 75 -> estimate 75%"},{data:[0,25,50,75,100],sorted:[3],description:"Direct hit"}]},
+        {category:"logic",scenario:"What's the worst case for interpolation search?",options:[{label:"A",text:"O(log n)"},{label:"B",text:"O(n) when distribution is highly skewed"},{label:"C",text:"O(1)"},{label:"D",text:"O(n^2)"}],correctLabel:"B",explanation:"Skewed data (e.g. 1,2,3,4,10000) makes estimates poor, degrading to linear-like behavior.",vizData:[1,2,3,4,10000],vizSteps:[{data:[1,2,3,4,10000],highlighted:[0],description:"Skewed values mislead estimate"},{data:[1,2,3,4,10000],highlighted:[1],description:"Many bad probes"}]}
+      ]
+    }
+  }
 
+];

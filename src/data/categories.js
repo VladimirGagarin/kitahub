@@ -41,6 +41,18 @@ export const categories = [
     description: "Algorithms that break problems into smaller subproblems",
     icon: "Split",
   },
+  {
+    id: "backtracking",
+    name: "Backtracking",
+    description: "Algorithms that build solutions incrementally and abandon dead ends",
+    icon: "Undo2",
+  },
+  {
+    id: "shuffling",
+    name: "Shuffling",
+    description: "Algorithms for randomizing the order of elements",
+    icon: "Shuffle",
+  },
 ];
 
 export const difficulties = {

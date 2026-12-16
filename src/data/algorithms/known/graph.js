@@ -969,5 +969,186 @@ def topological_sort(V, edges):
       ],
     },
   },
-];
+  {
+    slug: "bellman-ford",
+    price: 20,
+    name: "Bellman-Ford Algorithm",
+    category: "graph",
+    source: "known",
+    description: "Computes shortest paths from a source in graphs that may have negative edge weights, and detects negative cycles.",
+    timeComplexity: "O(V * E)",
+    spaceComplexity: "O(V)",
+    difficulty: "medium",
+    tags: ["shortest-path", "negative-weights", "graphs"],
+    code: {
+      pseudocode: `_PROCEDURE BellmanFord(V, edges, src)
+  dist = array of +INF; dist[src] = 0
+  FOR i = 1 TO V-1 DO
+    FOR EACH (u,v,w) IN edges DO
+      IF dist[u] + w < dist[v] THEN dist[v] = dist[u] + w END IF
+    END FOR
+  END FOR
+  FOR EACH (u,v,w) IN edges DO
+    IF dist[u] + w < dist[v] THEN RETURN "Negative cycle" END IF
+  END FOR
+  RETURN dist
+END PROCEDURE`,
+      javascript: `function bellmanFord(V, edges, src) {
+  const dist = Array(V).fill(Infinity);
+  dist[src] = 0;
+  for (let i = 0; i < V - 1; i++) {
+    for (const [u, v, w] of edges) {
+      if (dist[u] !== Infinity && dist[u] + w < dist[v]) dist[v] = dist[u] + w;
+    }
+  }
+  for (const [u, v, w] of edges) {
+    if (dist[u] !== Infinity && dist[u] + w < dist[v]) throw new Error('Negative cycle');
+  }
+  return dist;
+}`,
+      python: `def bellman_ford(V, edges, src):
+    dist = [float('inf')] * V
+    dist[src] = 0
+    for _ in range(V - 1):
+        for u, v, w in edges:
+            if dist[u] != float('inf') and dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+    for u, v, w in edges:
+        if dist[u] != float('inf') and dist[u] + w < dist[v]:
+            raise ValueError('Negative cycle')
+    return dist`,
+      cpp: `vector<long long> bellmanFord(int V, vector<array<int,3>>& edges, int src) {
+    vector<long long> dist(V, LLONG_MAX / 4);
+    dist[src] = 0;
+    for (int i = 0; i < V - 1; i++)
+        for (auto &e : edges)
+            if (dist[e[0]] < LLONG_MAX / 4 && dist[e[0]] + e[2] < dist[e[1]])
+                dist[e[1]] = dist[e[0]] + e[2];
+    return dist;
+}`,
+      java: `static int[] bellmanFord(int V, int[][] edges, int src) {
+    int INF = 1000000000;
+    int[] dist = new int[V];
+    Arrays.fill(dist, INF);
+    dist[src] = 0;
+    for (int i = 0; i < V - 1; i++)
+        for (int[] e : edges)
+            if (dist[e[0]] < INF && dist[e[0]] + e[2] < dist[e[1]])
+                dist[e[1]] = dist[e[0]] + e[2];
+    return dist;
+}`
+    },
+    steps:[{data:[0,'INF','INF','INF'],highlighted:[0],description:"Init distances from source"},{data:[0,4,5,'INF'],highlighted:[1,2],description:"Relax edges"},{data:[0,4,5,6],sorted:[0,1,2,3],description:"Shortest distances found"}],
+    content:{
+      whatItSolves:"Bellman-Ford finds shortest paths from one source even when edges can be negative, and it can detect negative cycles. Dijkstra fails with negative edges.",
+      inputOutput:[{input:"V=4, edges=[(0,1,4),(0,2,5),(1,2,-3),(2,3,4)], src=0",output:"[0,4,1,5]"}],
+      howItWorks:"Initialize source to 0 and others to infinity. Relax every edge V-1 times (a shortest simple path has at most V-1 edges). Do one more pass to detect negative cycles.",
+      puzzles:[
+        {category:"reality",scenario:"A currency exchange graph has some rates that effectively give negative-cost cycles (arbitrage). Which shortest-path algorithm can detect that?",options:[{label:"A",text:"Dijkstra's"},{label:"B",text:"Bellman-Ford"},{label:"C",text:"BFS only"},{label:"D",text:"Binary Search"}],correctLabel:"B",explanation:"Bellman-Ford handles negative edges and detects negative cycles, which maps to arbitrage detection.",vizData:[1,-2,1],vizSteps:[{data:[1,-2,1],highlighted:[0,1],description:"Relax edges with negatives"},{data:[1,-2,1],sorted:[],description:"Negative cycle detectable"}]},
+        {category:"math",scenario:"Why run relaxation V-1 times?",options:[{label:"A",text:"Because a simple shortest path has at most V-1 edges"},{label:"B",text:"It is random"},{label:"C",text:"To sort edges"},{label:"D",text:"Because V-1 is always even"}],correctLabel:"A",explanation:"Each iteration guarantees shortest paths using i edges; maximum simple path length is V-1.",vizData:[5],vizSteps:[{data:[5],highlighted:[0],description:"V nodes => V-1 edges max"}]},
+        {category:"science",scenario:"In a network with occasional negative delay adjustments, which is safer than Dijkstra?",options:[{label:"A",text:"Bellman-Ford"},{label:"B",text:"Bubble Sort"},{label:"C",text:"Linear Search"},{label:"D",text:"Counting Sort"}],correctLabel:"A",explanation:"Bellman-Ford supports negative weights; Dijkstra assumes non-negative.",vizData:[0,2,-1,3],vizSteps:[{data:[0,2,-1,3],highlighted:[2],description:"Negative edge exists"},{data:[0,2,-1,3],sorted:[0],description:"Bellman-Ford still works"}]},
+        {category:"logic",scenario:"If a V-th relaxation still improves a distance, what does it mean?",options:[{label:"A",text:"There is a negative-weight cycle reachable from source"},{label:"B",text:"The graph is sorted"},{label:"C",text:"The answer is zero"},{label:"D",text:"Edges are undirected only"}],correctLabel:"A",explanation:"A path longer than V-1 edges that still improves implies a cycle with negative total weight.",vizData:[0,-1,-1],vizSteps:[{data:[0,-1,-1],highlighted:[1,2],description:"Can still relax after V-1"},{data:[0,-1,-1],sorted:[],description:"Negative cycle"}]}
+      ]
+    }
+  },
+  {
+    slug: "prims-algorithm",
+    price: 20,
+    name: "Prim's MST",
+    category: "graph",
+    source: "known",
+    description: "Builds a minimum spanning tree by growing it one cheapest edge at a time from a starting node.",
+    timeComplexity: "O(E log V)",
+    spaceComplexity: "O(V)",
+    difficulty: "medium",
+    tags: ["mst", "greedy", "graph"],
+    code: {
+      pseudocode: `PROCEDURE Prim(graph, start)
+  mst = EMPTY SET
+  visited = {start}
+  pq = edges from start
+  WHILE visited != all nodes DO
+    (u,v,w) = EXTRACT_MIN(pq)
+    IF v NOT IN visited THEN
+      ADD (u,v,w) TO mst; ADD v TO visited
+      ADD edges from v to pq
+    END IF
+  END WHILE
+  RETURN mst
+END PROCEDURE`,
+      javascript: `function prim(graph, start = 0) {
+  const visited = new Set([start]);
+  const mst = [];
+  const edges = graph[start].map(([v, w]) => [start, v, w]);
+  while (visited.size < graph.length) {
+    edges.sort((a, b) => a[2] - b[2]);
+    const e = edges.shift();
+    if (!e) break;
+    const [u, v, w] = e;
+    if (visited.has(v)) continue;
+    visited.add(v);
+    mst.push(e);
+    for (const [nv, nw] of graph[v]) if (!visited.has(nv)) edges.push([v, nv, nw]);
+  }
+  return mst;
+}`,
+      python: `import heapq
 
+def prim(graph, start=0):
+    visited = {start}
+    mst = []
+    pq = [(w, start, v) for v, w in graph[start]]
+    heapq.heapify(pq)
+    while pq and len(visited) < len(graph):
+        w, u, v = heapq.heappop(pq)
+        if v in visited: continue
+        visited.add(v)
+        mst.append((u, v, w))
+        for nv, nw in graph[v]:
+            if nv not in visited: heapq.heappush(pq, (nw, v, nv))
+    return mst`,
+      cpp: `vector<tuple<int,int,int>> prim(vector<vector<pair<int,int>>>& graph, int start=0) {
+    vector<char> visited(graph.size(), false);
+    priority_queue<tuple<int,int,int>, vector<tuple<int,int,int>>, greater<>> pq;
+    vector<tuple<int,int,int>> mst;
+    visited[start] = true;
+    for (auto [v,w] : graph[start]) pq.push({w,start,v});
+    while (!pq.empty() && mst.size() < graph.size() - 1) {
+        auto [w,u,v] = pq.top(); pq.pop();
+        if (visited[v]) continue;
+        visited[v] = true; mst.push_back({u,v,w});
+        for (auto [nv,nw] : graph[v]) if (!visited[nv]) pq.push({nw,v,nv});
+    }
+    return mst;
+}`,
+      java: `static List<int[]> prim(List<int[]>[] graph, int start) {
+    boolean[] visited = new boolean[graph.length];
+    PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+    List<int[]> mst = new ArrayList<>();
+    visited[start] = true;
+    for (int[] e : graph[start]) pq.offer(new int[]{e[1], start, e[0]});
+    while (!pq.isEmpty() && mst.size() < graph.length - 1) {
+        int[] e = pq.poll();
+        if (visited[e[2]]) continue;
+        visited[e[2]] = true;
+        mst.add(e);
+        for (int[] ne : graph[e[2]]) if (!visited[ne[0]]) pq.offer(new int[]{ne[1], e[2], ne[0]});
+    }
+    return mst;
+}`
+    },
+    steps:[{data:[0,1,2,3,4],highlighted:[0],description:"Start at node A"},{data:[0,1,2,3,4],highlighted:[0,2],description:"Pick cheapest edge crossing cut"},{data:[0,1,2,3,4],sorted:[0,1,2,3,4],description:"MST built"}],
+    content:{
+      whatItSolves:"Prim's algorithm finds a minimum spanning tree: connects all nodes with minimum total edge weight and no cycles. Useful for network design (cables, roads, pipes).",
+      inputOutput:[{input:"Connected weighted graph",output:"Set of edges forming MST"}],
+      howItWorks:"Start from any node. Repeatedly add the cheapest edge that connects a visited node to an unvisited node (a cut edge). Continue until all nodes are included.",
+      puzzles:[
+        {category:"reality",scenario:"You need to connect 5 villages with roads using minimum total asphalt. Which algorithm fits?",options:[{label:"A",text:"Prim's / MST"},{label:"B",text:"Binary Search"},{label:"C",text:"Linear Search"},{label:"D",text:"Bubble Sort"}],correctLabel:"A",explanation:"Minimum Spanning Tree minimizes total connection cost while connecting all nodes.",vizData:[2,3,1,4],vizSteps:[{data:[2,3,1,4],highlighted:[2],description:"Pick cheapest edge (1)"},{data:[2,3,1,4],sorted:[0,2],description:"Grow MST greedily"}]},
+        {category:"math",scenario:"Prim and Kruskal both produce an MST. What's a key difference?",options:[{label:"A",text:"Prim grows one connected tree; Kruskal picks global smallest edges"},{label:"B",text:"They solve different problems"},{label:"C",text:"Kruskal needs a start node"},{label:"D",text:"Prim works only on trees"}],correctLabel:"A",explanation:"Prim expands a single frontier from a start node; Kruskal sorts edges globally and unions components.",vizData:[1,2,3],vizSteps:[{data:[1,2,3],highlighted:[0],description:"Prim: grow from start"},{data:[1,2,3],highlighted:[1],description:"Kruskal: global edge order"}]},
+        {category:"science",scenario:"Designing a low-cost power grid connecting labs with minimal wiring is an example of:",options:[{label:"A",text:"Minimum Spanning Tree"},{label:"B",text:"Shortest path from one source"},{label:"C",text:"Sorting"},{label:"D",text:"Hashing"}],correctLabel:"A",explanation:"Connecting all points with minimum total weight is exactly MST.",vizData:[5,2,6,1],vizSteps:[{data:[5,2,6,1],highlighted:[3],description:"Choose cheapest connection"},{data:[1,2,5],sorted:[0,1,2],description:"All connected cheaply"}]},
+        {category:"logic",scenario:"Prim's greedy choice is safe because of which property?",options:[{label:"A",text:"Cut property"},{label:"B",text:"Randomness"},{label:"C",text:"Negative cycles"},{label:"D",text:"Sorting stability"}],correctLabel:"A",explanation:"The cut property says the minimum-weight edge crossing any cut is safe to include in some MST.",vizData:[1,4,2],vizSteps:[{data:[1,4,2],highlighted:[0],description:"Minimum edge across cut"},{data:[1,4,2],sorted:[0],description:"Safe to add"}]}
+      ]
+    }
+  }
+
+];

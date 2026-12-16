@@ -976,5 +976,53 @@ def counting_sort_by_digit(arr, exp):
       ],
     },
   },
+  {
+    slug: "selection-sort",
+    price: 10,
+    name: "Selection Sort",
+    category: "sorting",
+    source: "known",
+    description: "Repeatedly selects the minimum element from the unsorted portion and places it at the beginning.",
+    timeComplexity: "O(n\u00B2)",
+    spaceComplexity: "O(1)",
+    difficulty: "easy",
+    tags: ["comparison", "in-place", "unstable"],
+    code: {
+      pseudocode: `PROCEDURE SelectionSort(A)\n  n = LENGTH(A)\n  FOR i = 0 TO n-2 DO\n    minIdx = i\n    FOR j = i+1 TO n-1 DO\n      IF A[j] < A[minIdx] THEN minIdx = j END IF\n    END FOR\n    SWAP(A[i], A[minIdx])\n  END FOR\n  RETURN A\nEND PROCEDURE`,
+      javascript: `function selectionSort(arr){\n  const n=arr.length;\n  for(let i=0;i<n-1;i++){\n    let min=i;\n    for(let j=i+1;j<n;j++) if(arr[j]<arr[min]) min=j;\n    [arr[i],arr[min]]=[arr[min],arr[i]];\n  }\n  return arr;\n}`,
+      python: `def selection_sort(arr):\n    n=len(arr)\n    for i in range(n-1):\n        min_i=i\n        for j in range(i+1,n):\n            if arr[j]<arr[min_i]: min_i=j\n        arr[i],arr[min_i]=arr[min_i],arr[i]\n    return arr`,
+      cpp: `void selectionSort(vector<int>& a){int n=a.size(); for(int i=0;i<n-1;i++){int m=i; for(int j=i+1;j<n;j++) if(a[j]<a[m]) m=j; swap(a[i],a[m]);}}`,
+      java: `static void selectionSort(int[] a){int n=a.length; for(int i=0;i<n-1;i++){int m=i; for(int j=i+1;j<n;j++) if(a[j]<a[m]) m=j; int t=a[i];a[i]=a[m];a[m]=t;}}`
+    },
+    steps: [{data:[64,25,12,22,11],highlighted:[2,4],description:"Find minimum 11"},{data:[11,25,12,22,64],highlighted:[1,2],description:"Place next minimum"},{data:[11,12,22,25,64],sorted:[0,1,2,3,4],description:"Sorted"}],
+    content: {
+      whatItSolves: "Selection Sort orders a list by repeatedly finding the smallest remaining element and putting it in its final position. It's simple and does the minimum number of swaps.",
+      inputOutput:[{input:"[64,25,12,22,11]",output:"[11,12,22,25,64]"}],
+      howItWorks:"For each position i, scan the rest of the array to find the minimum, then swap it into position i. After i passes, the first i elements are sorted.",
+      puzzles:[
+        {category:"reality",scenario:"A coach picks the shortest remaining player one by one to line them up from shortest to tallest. Which algorithm is this?",options:[{label:"A",text:"Selection Sort"},{label:"B",text:"Bubble Sort"},{label:"C",text:"Merge Sort"},{label:"D",text:"Quick Sort"}],correctLabel:"A",explanation:"Selecting the minimum remaining each time is selection sort.",vizData:[5,2,4,1],vizSteps:[{data:[5,2,4,1],highlighted:[3],description:"Select min 1"},{data:[1,2,4,5],sorted:[0],description:"Place it first"}]},
+        {category:"math",scenario:"How many swaps does selection sort make in the worst case for n elements?",options:[{label:"A",text:"O(n)"},{label:"B",text:"O(n^2)"},{label:"C",text:"O(log n)"},{label:"D",text:"O(1)"}],correctLabel:"A",explanation:"It makes at most n-1 swaps (one per pass), even though it does O(n^2) comparisons.",vizData:[3,2,1],vizSteps:[{data:[3,2,1],highlighted:[0,2],description:"Swap 3 and 1"},{data:[1,2,3],sorted:[0,1,2],description:"At most n-1 swaps"}]},
+        {category:"science",scenario:"When memory writes are very expensive (e.g., flash memory), which property of selection sort is helpful?",options:[{label:"A",text:"Few swaps/writes"},{label:"B",text:"It is stable"},{label:"C",text:"It uses extra memory"},{label:"D",text:"It is recursive"}],correctLabel:"A",explanation:"Selection sort minimizes writes, making it useful when writes are costly.",vizData:[4,1,3,2],vizSteps:[{data:[4,1,3,2],highlighted:[0,1],description:"One swap per pass"},{data:[1,4,3,2],sorted:[0],description:"Minimal writes"}]},
+        {category:"logic",scenario:"Is selection sort stable by default?",options:[{label:"A",text:"Yes, always"},{label:"B",text:"No, swapping can change equal elements' order"},{label:"C",text:"Only for numbers"},{label:"D",text:"Only when reversed"}],correctLabel:"B",explanation:"A long-distance swap can move an equal element past another equal element, breaking stability.",vizData:[2,2,1],vizSteps:[{data:[2,2,1],highlighted:[0,2],description:"Swap first 2 with 1"},{data:[1,2,2],sorted:[0],description:"Equal 2s may change order"}]}
+      ]
+    }
+  },
+  {
+    slug:"heap-sort", price:20, name:"Heap Sort", category:"sorting", source:"known",
+    description:"Builds a max-heap then repeatedly extracts the maximum to produce a sorted array.",
+    timeComplexity:"O(n log n)", spaceComplexity:"O(1)", difficulty:"medium",
+    tags:["heap","comparison","in-place","unstable"], featured:true,
+    code:{pseudocode:`PROCEDURE HeapSort(A)\n  BUILD_MAX_HEAP(A)\n  FOR i = n-1 DOWN TO 1 DO\n    SWAP(A[0], A[i])\n    HEAPIFY(A, 0, i)\n  END FOR\nEND PROCEDURE`,
+      javascript:`function heapSort(arr){const n=arr.length;const heapify=(n,i)=>{let l=2*i+1,r=2*i+2,largest=i;if(l<n&&arr[l]>arr[largest])largest=l;if(r<n&&arr[r]>arr[largest])largest=r;if(largest!==i){[arr[i],arr[largest]]=[arr[largest],arr[i]];heapify(n,largest);}};for(let i=Math.floor(n/2)-1;i>=0;i--)heapify(n,i);for(let i=n-1;i>0;i--){[arr[0],arr[i]]=[arr[i],arr[0]];heapify(i,0);}return arr;}`,
+      python:`def heap_sort(arr):\n    n=len(arr)\n    def heapify(n,i):\n        largest=i;l=2*i+1;r=2*i+2\n        if l<n and arr[l]>arr[largest]: largest=l\n        if r<n and arr[r]>arr[largest]: largest=r\n        if largest!=i:\n            arr[i],arr[largest]=arr[largest],arr[i]; heapify(n,largest)\n    for i in range(n//2-1,-1,-1): heapify(n,i)\n    for i in range(n-1,0,-1):\n        arr[0],arr[i]=arr[i],arr[0]; heapify(i,0)\n    return arr`,
+      cpp:`// Build max-heap, then swap root with end and heapify reduced heap.`,
+      java:`// Build max-heap, then swap root with end and heapify reduced heap.`},
+    steps:[{data:[4,10,3,5,1],highlighted:[1],description:"Build max-heap"},{data:[10,5,3,4,1],highlighted:[0,4],description:"Swap max to end"},{data:[1,3,4,5,10],sorted:[0,1,2,3,4],description:"Sorted"}],
+    content:{whatItSolves:"Heap Sort gives guaranteed O(n log n) sorting in-place using a binary heap. It's great when consistent performance and low extra memory are needed.",inputOutput:[{input:"[4,10,3,5,1]",output:"[1,3,4,5,10]"}],howItWorks:"Build a max-heap so the largest element is at the root. Swap root with the last element, shrink the heap, and heapify the root. Repeat until sorted.",puzzles:[
+      {category:"reality",scenario:"A priority emergency room always treats the most critical patient next. Which structure mirrors heap sort's core idea?",options:[{label:"A",text:"Queue"},{label:"B",text:"Max-heap / priority queue"},{label:"C",text:"Stack"},{label:"D",text:"Linked list"}],correctLabel:"B",explanation:"A max-heap always exposes the maximum-priority element at the root.",vizData:[4,10,3,5,1],vizSteps:[{data:[4,10,3,5,1],highlighted:[1],description:"Max at root"},{data:[10,5,3,4,1],sorted:[4],description:"Extract max repeatedly"}]},
+      {category:"math",scenario:"What is heap sort's worst-case time?",options:[{label:"A",text:"O(n^2)"},{label:"B",text:"O(n log n)"},{label:"C",text:"O(n)"},{label:"D",text:"O(log n)"}],correctLabel:"B",explanation:"Building heap is O(n) and n extract/heapify operations cost O(log n) each.",vizData:[5,4,3,2,1],vizSteps:[{data:[5,4,3,2,1],highlighted:[0],description:"Heapify"},{data:[1,2,3,4,5],sorted:[0,1,2,3,4],description:"n log n total"}]},
+      {category:"science",scenario:"On embedded systems with tight memory, why pick heap sort over merge sort?",options:[{label:"A",text:"Heap sort is in-place (O(1) extra space)"},{label:"B",text:"Heap sort uses more memory"},{label:"C",text:"Merge sort is in-place"},{label:"D",text:"Heap sort is stable"}],correctLabel:"A",explanation:"Heap sort sorts in-place, while merge sort needs O(n) extra space.",vizData:[3,1,2],vizSteps:[{data:[3,1,2],highlighted:[0],description:"Heap in array"},{data:[1,2,3],sorted:[0,1,2],description:"No extra array needed"}]},
+      {category:"logic",scenario:"After building a max-heap, where is the largest element?",options:[{label:"A",text:"At a random leaf"},{label:"B",text:"At the root"},{label:"C",text:"At the last index"},{label:"D",text:"In the middle"}],correctLabel:"B",explanation:"Max-heap property guarantees the root is the maximum.",vizData:[1,5,3],vizSteps:[{data:[5,1,3],highlighted:[0],description:"Root is max"},{data:[3,1,5],sorted:[2],description:"Move to end"}]}]}
+  }
 ];
 

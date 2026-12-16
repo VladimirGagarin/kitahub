@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import Container from "@/components/layout/Container";
 import Badge from "@/components/ui/Badge";
 import AlgorithmVisualizer from "@/components/algorithm/AlgorithmVisualizer";
@@ -9,20 +11,49 @@ import ComplexityBadge from "@/components/algorithm/ComplexityBadge";
 import LanguageDropper from "@/components/ui/LanguageDropper";
 import PuzzleCard from "@/components/algorithm/PuzzleCard";
 import PriceTag from "@/components/algorithm/PriceTag";
+import AuthOverlay from "@/components/ui/AuthOverlay";
+import ConfirmPurchase from "@/components/algorithm/ConfirmPurchase";
+import CustomDataPlayground from "@/components/algorithm/CustomDataPlayground";
 import KitAHub from "@/components/ui/KitAHub";
-import { ArrowLeft, Calendar, User, Sparkles, Lock, ShoppingCart, ChevronRight, Puzzle } from "lucide-react";
+import { ArrowLeft, Calendar, User, Sparkles, Lock, ShoppingCart, ChevronRight, Puzzle, FlaskConical } from "lucide-react";
 import Link from "next/link";
 import { useLanguage, LANGUAGES } from "@/lib/language-context";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function AlgorithmDetail({ algorithm }) {
-  const { language } = useLanguage();
+  const { language, setLanguage } = useLanguage();
+  const router = useRouter();
+  const { data: session, status } = useSession();
+  const user = session?.user;
+  const owned = (user?.purchased || []).includes(algorithm.slug);
   const isGenerated = algorithm.source === "generated";
   const currentLang = LANGUAGES.find((l) => l.id === language);
   const codeForLanguage = algorithm.code?.[language] || algorithm.code?.pseudocode || "";
   const langLabel = currentLang?.label || "Pseudocode";
   const content = algorithm.content;
   const [expandedCategories, setExpandedCategories] = useState({});
+  const [showAuth, setShowAuth] = useState(false);
+  const [pendingLang, setPendingLang] = useState(null);
+
+  const handleSelectPaid = (langId) => {
+    if (status === "loading") return;
+    if (!user) {
+      setShowAuth(true);
+      return;
+    }
+    if (owned) {
+      setLanguage(langId);
+      return;
+    }
+    setPendingLang(langId);
+  };
+
+  const cancelPending = () => setPendingLang(null);
+  const confirmPending = () => {
+    const lang = pendingLang;
+    setPendingLang(null);
+    router.push(`/buy?buying=${algorithm.slug}&lang=${lang}`);
+  };
 
   const toggleCategory = (cat) => {
     setExpandedCategories((prev) => ({ ...prev, [cat]: !prev[cat] }));
@@ -193,7 +224,7 @@ export default function AlgorithmDetail({ algorithm }) {
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
                 Implementation
               </h2>
-              <LanguageDropper variant="compact" isGenerated={isGenerated} />
+              <LanguageDropper variant="compact" isGenerated={isGenerated} onSelectPaid={handleSelectPaid} />
             </div>
             {codeForLanguage && (
               <CodeBlock key={language} code={codeForLanguage} language={langLabel} autoPlay />
@@ -361,8 +392,48 @@ export default function AlgorithmDetail({ algorithm }) {
               </div>
             </motion.section>
           )}
+
+          {/* SECTION 5: Test With Your Own Data */}
+          {status !== "loading" && (
+            <motion.section
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.5 }}
+            >
+              {user ? (
+                <CustomDataPlayground algorithm={algorithm} user={user} />
+              ) : (
+                <div className="bg-gradient-to-br from-kitahub-navy to-purple-700 rounded-2xl p-8 text-white text-center">
+                  <FlaskConical className="w-10 h-10 mx-auto mb-4 text-kitahub-gold" />
+                  <h3 className="text-2xl font-bold mb-2">
+                    Test This Algorithm With Your Data
+                  </h3>
+                  <p className="text-white/70 mb-6 max-w-md mx-auto">
+                    Sign in to run <strong>{algorithm.name}</strong> on your own
+                    custom input and see the result instantly.
+                  </p>
+                  <button
+                    onClick={() => setShowAuth(true)}
+                    className="inline-flex items-center gap-2 px-8 py-3 bg-white text-kitahub-navy rounded-full font-semibold hover:bg-gray-50 transition-colors shadow-2xl"
+                  >
+                    Sign In to Test
+                  </button>
+                </div>
+              )}
+            </motion.section>
+          )}
         </div>
       </Container>
+
+      <AuthOverlay open={showAuth} onClose={() => setShowAuth(false)} />
+
+      <ConfirmPurchase
+        open={!!pendingLang}
+        onClose={cancelPending}
+        algorithm={algorithm}
+        onConfirm={confirmPending}
+      />
     </div>
   );
 }

@@ -19,12 +19,17 @@ const speedOptions = [
 const CATEGORY_MAP = {
   "bubble-sort":"sorting","quick-sort":"sorting","merge-sort":"sorting",
   "insertion-sort":"sorting","counting-sort":"sorting","radix-sort":"sorting","quantum-sort":"sorting",
+  "selection-sort":"sorting","heap-sort":"sorting",
   "binary-search":"searching","linear-search":"searching","neural-clusterer":"searching",
+  "binary-search-recursive":"searching","jump-search":"searching","interpolation-search":"searching",
   "bfs":"graph","dfs":"graph","dijkstras-algorithm":"graph",
   "kruskals-algorithm":"graph","topological-sort":"graph","adaptive-pathfinder":"graph",
+  "bellman-ford":"graph","prims-algorithm":"graph",
   "binary-search-tree":"tree",
   "fibonacci":"dp","knapsack":"dp","longest-common-subsequence":"dp",
   "n-queens":"backtracking","fisher-yates-shuffle":"shuffling",
+  "activity-selection":"greedy","huffman-coding":"greedy","fractional-knapsack":"greedy",
+  "merge-sort-dnc":"sorting",
 };
 
 const GRAPHS = {

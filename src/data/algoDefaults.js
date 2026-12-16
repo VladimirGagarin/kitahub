@@ -5,9 +5,15 @@ export const ALGO_DEFAULTS = {
   "insertion-sort": { data: [6, 7, 8, 3, 5, 9, 4], label: "Numbers" },
   "counting-sort": { data: [4, 2, 2, 8, 3, 3, 1], label: "Small Numbers" },
   "radix-sort": { data: [170, 45, 75, 90, 802, 24, 2, 66], label: "Mixed Numbers" },
+  "selection-sort": { data: [64, 25, 12, 22, 11], label: "Numbers" },
+  "heap-sort": { data: [4, 10, 3, 5, 1], label: "Numbers" },
   "quantum-sort": { data: [6, 7, 8, 3, 5, 9, 4], label: "Numbers" },
   "linear-search": { data: [6, 7, 8, 3, 5, 9, 4], label: "Numbers", target: 5 },
   "binary-search": { data: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91], label: "Sorted Numbers", target: 23 },
+  "jump-search": { data: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89], label: "Sorted Numbers", target: 34 },
+  "interpolation-search": { data: [10, 20, 30, 40, 50, 60, 70], label: "Uniform Numbers", target: 50 },
+  "bellman-ford": { data: ["S", "A", "B", "C"], label: "Nodes" },
+  "prims-algorithm": { data: ["A", "B", "C", "D", "E"], label: "Nodes" },
   "neural-clusterer": { data: [6, 7, 8, 3, 5, 9, 4], label: "Numbers", target: 8 },
   "bfs": { data: ["A", "B", "C", "D", "E", "F"], label: "Graph Nodes" },
   "dfs": { data: ["A", "B", "C", "D", "E", "F"], label: "Graph Nodes" },
@@ -21,4 +27,11 @@ export const ALGO_DEFAULTS = {
   "longest-common-subsequence": { data: [1, 2, 3, 4, 5], label: "Sequence" },
   "n-queens": { data: [0, 1, 2, 3], label: "Board Size" },
   "fisher-yates-shuffle": { data: [1, 2, 3, 4, 5, 6, 7], label: "Cards" },
+  "activity-selection": { data: [1, 3, 0, 5, 5, 8, 8, 9], label: "Intervals" },
+  "huffman-coding": { data: [5, 9, 12, 13, 16, 45], label: "Frequencies" },
+  "fractional-knapsack": { data: [60, 100, 120], label: "Values" },
+  "binary-search-recursive": { data: [1, 3, 5, 7, 9, 11, 13], label: "Sorted Numbers", target: 9 },
+  "merge-sort-dnc": { data: [38, 27, 43, 3, 9, 82, 10], label: "Numbers" },
 };
+
+
