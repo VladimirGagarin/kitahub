@@ -53,6 +53,11 @@ export const categories = [
     description: "Algorithms for randomizing the order of elements",
     icon: "Shuffle",
   },
+  { id: "game-theory", name: "Game Theory", description: "Decision-making in adversarial or strategic settings", icon: "Swords" },
+  { id: "puzzle", name: "Puzzle", description: "Algorithms for solving puzzles and state-space problems", icon: "Puzzle" },
+  { id: "math", name: "Math", description: "Mathematical and numeric algorithms", icon: "Calculator" },
+  { id: "machine-learning", name: "Machine Learning", description: "Learning algorithms that improve from data", icon: "Brain" },
+  { id: "nlp", name: "NLP", description: "Algorithms for processing natural language text", icon: "MessageSquare" },
 ];
 
 export const difficulties = {

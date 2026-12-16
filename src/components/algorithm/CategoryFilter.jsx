@@ -14,6 +14,11 @@ const categories = [
   { id: "divide-and-conquer", label: "Divide & Conquer" },
   { id: "backtracking", label: "Backtracking" },
   { id: "shuffling", label: "Shuffling" },
+  { id: "game-theory", label: "Game Theory" },
+  { id: "puzzle", label: "Puzzle" },
+  { id: "math", label: "Math" },
+  { id: "machine-learning", label: "Machine Learning" },
+  { id: "nlp", label: "NLP" },
 ];
 
 export default function CategoryFilter({ activeCategory = "all" }) {

@@ -679,6 +679,247 @@ public static int[] quantumSort(int[] arr) {
       ],
     },
   },
+  {
+    slug: "chess-minimax",
+    name: "Chess Move Selector (Minimax)",
+    category: "game-theory",
+    source: "generated",
+    description: "Chooses a chess move by simulating future move sequences and picking the line with the best guaranteed outcome.",
+    timeComplexity: "O(b^d)",
+    spaceComplexity: "O(d)",
+    difficulty: "hard",
+    tags: ["chess", "minimax", "game-ai", "search"],
+    price: 39,
+    generatedBy: "Kitahub AI",
+    generationDate: "2026-12-16",
+    code: {
+      pseudocode: `PROCEDURE Minimax(state, depth, maximizing)
+  IF depth == 0 OR IsTerminal(state) THEN RETURN Evaluate(state) END IF
+  IF maximizing THEN
+    best = -INF
+    FOR EACH move IN LegalMoves(state) DO
+      best = MAX(best, Minimax(Apply(state,move), depth-1, FALSE))
+    END FOR
+    RETURN best
+  ELSE
+    best = +INF
+    FOR EACH move IN LegalMoves(state) DO
+      best = MIN(best, Minimax(Apply(state,move), depth-1, TRUE))
+    END FOR
+    RETURN best
+  END IF
+END PROCEDURE`,
+      javascript: `function minimax(state, depth, maximizing, evalFn, movesFn, applyFn, terminalFn) {
+  if (depth === 0 || terminalFn(state)) return evalFn(state);
+  const moves = movesFn(state);
+  if (maximizing) {
+    let best = -Infinity;
+    for (const m of moves) best = Math.max(best, minimax(applyFn(state, m), depth - 1, false, evalFn, movesFn, applyFn, terminalFn));
+    return best;
+  }
+  let best = Infinity;
+  for (const m of moves) best = Math.min(best, minimax(applyFn(state, m), depth - 1, true, evalFn, movesFn, applyFn, terminalFn));
+  return best;
+}`,
+      python: `def minimax(state, depth, maximizing, eval_fn, moves_fn, apply_fn, terminal_fn):
+    if depth == 0 or terminal_fn(state):
+        return eval_fn(state)
+    moves = moves_fn(state)
+    if maximizing:
+        best = float('-inf')
+        for m in moves:
+            best = max(best, minimax(apply_fn(state,m), depth-1, False, eval_fn, moves_fn, apply_fn, terminal_fn))
+        return best
+    best = float('inf')
+    for m in moves:
+        best = min(best, minimax(apply_fn(state,m), depth-1, True, eval_fn, moves_fn, apply_fn, terminal_fn))
+    return best`,
+      cpp: `int minimax(State s,int depth,bool maxing){ if(depth==0||terminal(s)) return eval(s); int best=maxing?INT_MIN:INT_MAX; for(auto &m: moves(s)){ int val=minimax(apply(s,m),depth-1,!maxing); best=maxing?max(best,val):min(best,val);} return best; }`,
+      java: `static int minimax(State s,int depth,boolean max){ if(depth==0||terminal(s)) return eval(s); int best=max?Integer.MIN_VALUE:Integer.MAX_VALUE; for(Move m:moves(s)){ int v=minimax(apply(s,m),depth-1,!max); best=max?Math.max(best,v):Math.min(best,v);} return best; }`
+    },
+    steps:[{data:[0,3,-2,5],highlighted:[1],description:"Evaluate candidate moves"},{data:[0,3,-2,5],highlighted:[3],description:"Pick best guaranteed line"},{data:[0,3,-2,5],sorted:[3],description:"Best move selected"}],
+    content:{whatItSolves:"Chess engines must choose moves under an adversary. Minimax models both players: you maximize score, opponent minimizes it.",inputOutput:[{input:"Board state + depth",output:"Best move/score"}],howItWorks:"Generate legal moves, simulate replies recursively to a depth limit, evaluate leaf positions, and back up min/max scores.",puzzles:[
+      {category:"reality",scenario:"In chess you can win a rook now but allow checkmate in 2 moves. What should the algorithm prefer?",options:[{label:"A",text:"Immediate material gain only"},{label:"B",text:"The move with best guaranteed outcome after opponent replies"},{label:"C",text:"A random legal move"},{label:"D",text:"The longest move notation"}],correctLabel:"B",explanation:"Minimax evaluates replies, not just immediate gain.",vizData:[3,-100],vizSteps:[{data:[3,-100],highlighted:[0],description:"Win rook (+3)"},{data:[3,-100],highlighted:[1],description:"But leads to mate (-100)"},{data:[3,-100],sorted:[0],description:"Avoid blunder line"}]},
+      {category:"math",scenario:"If branching factor is b and depth is d, roughly how many nodes?",options:[{label:"A",text:"b+d"},{label:"B",text:"b^d"},{label:"C",text:"log b"},{label:"D",text:"d^b only when d<2"}],correctLabel:"B",explanation:"Each ply multiplies possibilities by b, giving exponential growth.",vizData:[2,4,8],vizSteps:[{data:[2,4,8],highlighted:[0],description:"Depth 1"},{data:[2,4,8],highlighted:[2],description:"Depth grows exponentially"}]},
+      {category:"science",scenario:"Why limit depth in real chess engines?",options:[{label:"A",text:"Compute/time grows exponentially"},{label:"B",text:"Rules forbid deep search"},{label:"C",text:"Boards disappear"},{label:"D",text:"Evaluation becomes random"}],correctLabel:"A",explanation:"Exponential tree size forces depth limits and pruning.",vizData:[1,10,100],vizSteps:[{data:[1,10,100],highlighted:[2],description:"Nodes explode with depth"}]},
+      {category:"logic",scenario:"Minimax assumes the opponent will...",options:[{label:"A",text:"Play optimally against you"},{label:"B",text:"Always blunder"},{label:"C",text:"Skip turns"},{label:"D",text:"Choose randomly"}],correctLabel:"A",explanation:"The min layer models an opponent minimizing your score.",vizData:[5,2,4],vizSteps:[{data:[5,2,4],highlighted:[1],description:"Opponent picks the worst for you (2)"}]}
+    ]},
+  },
+  {
+    slug:"rubiks-cube-solver",name:"Rubik's Cube Layer Solver",category:"puzzle",source:"generated",description:"Solves a Rubik's cube by staged goals: cross, first layer, middle edges, then last layer.",timeComplexity:"O(1) per scramble size",spaceComplexity:"O(1)",difficulty:"hard",tags:["rubik-cube","puzzle","state-space","heuristics"],price:35,generatedBy:"Kitahub AI",generationDate:"2026-12-16",
+    code:{pseudocode:`PROCEDURE SolveCube(cube)
+  SolveCross(cube)
+  SolveFirstLayerCorners(cube)
+  SolveMiddleEdges(cube)
+  OrientLastLayer(cube)
+  PermuteLastLayer(cube)
+  RETURN cube
+END PROCEDURE`,
+      javascript:`function solveCube(cube){ solveCross(cube); solveFirstLayer(cube); solveMiddleEdges(cube); orientLastLayer(cube); permuteLastLayer(cube); return cube; }`,
+      python:`def solve_cube(cube):
+    solve_cross(cube); solve_first_layer(cube); solve_middle_edges(cube); orient_last_layer(cube); permute_last_layer(cube)
+    return cube`,
+      cpp:`Cube solveCube(Cube c){ solveCross(c); solveFirstLayer(c); solveMiddleEdges(c); orientLastLayer(c); permuteLastLayer(c); return c; }`,
+      java:`static Cube solveCube(Cube c){ solveCross(c); solveFirstLayer(c); solveMiddleEdges(c); orientLastLayer(c); permuteLastLayer(c); return c; }`},
+    steps:[{data:[1,2,3,4],highlighted:[0],description:"Make white cross"},{data:[1,2,3,4],highlighted:[1,2],description:"Complete first two layers"},{data:[1,2,3,4],sorted:[0,1,2,3],description:"Last layer solved"}],
+    content:{whatItSolves:"Rubik's cube has huge state space; staged algorithms reduce it by solving subgoals without breaking previous progress.",inputOutput:[{input:"Scrambled cube state",output:"Solved cube"}],howItWorks:"Use human-friendly layer-by-layer method: build a cross, insert corners, place middle edges, orient/permutate last layer with known sequences.",puzzles:[
+      {category:"reality",scenario:"Why solve a Rubik's cube in layers instead of random twists?",options:[{label:"A",text:"Random twists are unlikely to reach solved state efficiently"},{label:"B",text:"Cubes only allow layer moves"},{label:"C",text:"It changes cube colors"},{label:"D",text:"Random is optimal"}],correctLabel:"A",explanation:"State space is enormous (~43 quintillion states); guided subgoals are needed.",vizData:[43],vizSteps:[{data:[43],highlighted:[0],description:"Huge state space"}]},
+      {category:"math",scenario:"A subgoal strategy is useful because it...",options:[{label:"A",text:"Reduces problem into manageable stages"},{label:"B",text:"Increases entropy"},{label:"C",text:"Removes constraints"},{label:"D",text:"Makes states unsolvable"}],correctLabel:"A",explanation:"Staging constrains search to manageable transitions.",vizData:[1,2,3],vizSteps:[{data:[1,2,3],sorted:[0,1,2],description:"Solve stepwise"}]},
+      {category:"science",scenario:"Robot cube solvers use algorithms because...",options:[{label:"A",text:"They need deterministic move sequences from sensed state"},{label:"B",text:"Robots cannot rotate faces"},{label:"C",text:"Cubes solve themselves"},{label:"D",text:"Vision is impossible"}],correctLabel:"A",explanation:"Sensors map state to a known solver sequence.",vizData:[1,0,1],vizSteps:[{data:[1,0,1],highlighted:[0],description:"Sense state"},{data:[1,1,1],sorted:[2],description:"Apply moves"}]},
+      {category:"logic",scenario:"What must a layer method avoid?",options:[{label:"A",text:"Breaking already-solved layers"},{label:"B",text:"Using algorithms"},{label:"C",text:"Looking at the cube"},{label:"D",text:"Solving corners"}],correctLabel:"A",explanation:"Later moves should preserve earlier invariants.",vizData:[1,1,0],vizSteps:[{data:[1,1,0],highlighted:[2],description:"Don't break solved parts"}]}
+    ]},
+  },
+  {
+    slug:"counting-direction-step",name:"Counting in Any Direction / Step",category:"math",source:"generated",description:"Generates a counting sequence from a start value using any step (+/-/fractional) and direction.",timeComplexity:"O(n)",spaceComplexity:"O(n)",difficulty:"easy",tags:["counting","math","sequence","education"],price:15,generatedBy:"Kitahub AI",generationDate:"2026-12-16",
+    code:{pseudocode:`PROCEDURE Count(start, step, count)
+  result = []
+  value = start
+  FOR i = 0 TO count-1 DO
+    APPEND value TO result
+    value = value + step
+  END FOR
+  RETURN result
+END PROCEDURE`,
+      javascript:`function countSequence(start, step, count){ const out=[]; let v=start; for(let i=0;i<count;i++){ out.push(v); v+=step; } return out; }`,
+      python:`def count_sequence(start, step, count):
+    out=[]; v=start
+    for _ in range(count):
+        out.append(v); v+=step
+    return out`,
+      cpp:`vector<double> countSeq(double start,double step,int count){ vector<double> out; double v=start; for(int i=0;i<count;i++){ out.push_back(v); v+=step; } return out; }`,
+      java:`static List<Double> countSeq(double start,double step,int count){ List<Double> out=new ArrayList<>(); double v=start; for(int i=0;i<count;i++){ out.add(v); v+=step; } return out; }`},
+    steps:[{data:[0,2,4,6],highlighted:[0],description:"Start at 0, step +2"},{data:[0,2,4,6],highlighted:[3],description:"Keep adding step"},{data:[0,2,4,6],sorted:[0,1,2,3],description:"Sequence generated"}],
+    content:{whatItSolves:"Generalizes counting for teaching number lines: forward/backward, by 2s, 5s, 0.5s, or any step.",inputOutput:[{input:"start=10, step=-3, count=5",output:"[10,7,4,1,-2]"},{input:"start=0, step=0.5, count=4",output:"[0,0.5,1,1.5]"}],howItWorks:"Initialize value at start. Emit value and add step repeatedly. Negative step counts down.",puzzles:[
+      {category:"reality",scenario:"A bus countdown goes 30, 25, 20... What are start and step?",options:[{label:"A",text:"start 30, step -5"},{label:"B",text:"start 30, step +5"},{label:"C",text:"start 5, step 30"},{label:"D",text:"start 20, step -10"}],correctLabel:"A",explanation:"It decreases by 5 each time.",vizData:[30,25,20,15],vizSteps:[{data:[30,25,20,15],highlighted:[0,1],description:"Down by 5"}]},
+      {category:"math",scenario:"Count from 1 by 0.5, 4 terms. Result?",options:[{label:"A",text:"[1,1.5,2,2.5]"},{label:"B",text:"[1,2,3,4]"},{label:"C",text:"[0.5,1,1.5,2]"},{label:"D",text:"[1,0.5,0,-0.5]"}],correctLabel:"A",explanation:"Add 0.5 each step starting at 1.",vizData:[1,1.5,2,2.5],vizSteps:[{data:[1,1.5,2,2.5],sorted:[0,1,2,3],description:"+0.5 each time"}]},
+      {category:"science",scenario:"A sensor samples every 2 seconds starting at t=0. First 4 timestamps?",options:[{label:"A",text:"[0,2,4,6]"},{label:"B",text:"[2,4,6,8]"},{label:"C",text:"[0,1,2,3]"},{label:"D",text:"[0,2,2,2]"}],correctLabel:"A",explanation:"Start 0, step 2.",vizData:[0,2,4,6],vizSteps:[{data:[0,2,4,6],sorted:[0,1,2,3],description:"Sample times"}]},
+      {category:"logic",scenario:"Step 0 produces what behavior?",options:[{label:"A",text:"Constant sequence"},{label:"B",text:"Error always"},{label:"C",text:"Random numbers"},{label:"D",text:"Counts down"}],correctLabel:"A",explanation:"Adding 0 keeps value the same.",vizData:[5,5,5],vizSteps:[{data:[5,5,5],highlighted:[0,1,2],description:"No change"}]}
+    ]},
+  },
+  {
+    slug:"tic-tac-toe-minimax",name:"Tic-Tac-Toe Minimax",category:"game-theory",source:"generated",description:"Plays perfect tic-tac-toe by evaluating win/draw/loss outcomes for all possible moves.",timeComplexity:"O(b^d)",spaceComplexity:"O(d)",difficulty:"medium",tags:["tic-tac-toe","minimax","game-ai"],price:24,generatedBy:"Kitahub AI",generationDate:"2026-12-16",
+    code:{pseudocode:`PROCEDURE BestMove(board)
+  bestScore = -INF; move = NULL
+  FOR EACH cell IN EmptyCells(board) DO
+    score = Minimax(Place(board,cell,'X'), FALSE)
+    IF score > bestScore THEN bestScore=score; move=cell END IF
+  END FOR
+  RETURN move
+END PROCEDURE`,
+      javascript:`function bestMove(board){ let best=-Infinity, move=null; for(const i of emptyCells(board)){ const score=minimax(place(board,i,'X'),false); if(score>best){best=score; move=i;} } return move; }`,
+      python:`def best_move(board):
+    best,move=-10**9,None
+    for i in empty_cells(board):
+        score=minimax(place(board,i,'X'), False)
+        if score>best: best,move=score,i
+    return move`,
+      cpp:`int bestMove(vector<char> b){int best=-1e9,move=-1; for(int i:emptyCells(b)){int s=minimax(place(b,i,'X'),false); if(s>best){best=s; move=i;}} return move;}`,
+      java:`static int bestMove(char[] b){int best=Integer.MIN_VALUE,move=-1; for(int i:emptyCells(b)){int s=minimax(place(b,i,'X'),false); if(s>best){best=s;move=i;}} return move;}`},
+    steps:[{data:[1,0,-1],highlighted:[0],description:"Try winning move"},{data:[1,0,-1],highlighted:[2],description:"Avoid losing move"},{data:[1,0,-1],sorted:[0],description:"Pick best score"}],
+    content:{whatItSolves:"Tic-tac-toe is small enough to solve perfectly. Minimax guarantees win or draw against any opponent.",inputOutput:[{input:"3x3 board",output:"Optimal move index"}],howItWorks:"Simulate all legal moves to terminal states (win/draw/loss), score them, and choose max score assuming opponent minimizes.",puzzles:[
+      {category:"reality",scenario:"You can block opponent's winning move or make a non-blocking move. What does perfect play do?",options:[{label:"A",text:"Block immediately"},{label:"B",text:"Ignore threat"},{label:"C",text:"Random move"},{label:"D",text:"Give up"}],correctLabel:"A",explanation:"Blocking avoids a forced loss.",vizData:[0,-1],vizSteps:[{data:[0,-1],highlighted:[1],description:"Not blocking loses"},{data:[0,-1],sorted:[0],description:"Block => draw/win"}]},
+      {category:"math",scenario:"Tic-tac-toe game tree is finite because...",options:[{label:"A",text:"Board fills in at most 9 moves"},{label:"B",text:"Pieces move forever"},{label:"C",text:"It has infinite states"},{label:"D",text:"No rules"}],correctLabel:"A",explanation:"Each move fills one cell; maximum depth 9.",vizData:[9,8,7],vizSteps:[{data:[9,8,7],highlighted:[0],description:"Max depth 9"}]},
+      {category:"science",scenario:"Why is minimax perfect for tic-tac-toe but hard for chess?",options:[{label:"A",text:"Tic-tac-toe state space is tiny"},{label:"B",text:"Chess has no rules"},{label:"C",text:"Tic-tac-toe uses randomness"},{label:"D",text:"Minimax only works on 3x3"}],correctLabel:"A",explanation:"Small branching/depth makes full search feasible.",vizData:[9,1000000],vizSteps:[{data:[9,1000000],highlighted:[0],description:"Small vs huge"}]},
+      {category:"logic",scenario:"If both players play perfectly, result is?",options:[{label:"A",text:"Draw"},{label:"B",text:"X always wins"},{label:"C",text:"O always wins"},{label:"D",text:"Random"}],correctLabel:"A",explanation:"Tic-tac-toe is a solved draw with optimal play.",vizData:[0],vizSteps:[{data:[0],sorted:[0],description:"Draw"}]}
+    ]},
+  },
+  {
+    slug:"grid-path-learner",name:"Grid Path Learning (Q-Learning)",category:"machine-learning",source:"generated",description:"Learns to navigate a grid by trial and error using rewards to update a Q-table.",timeComplexity:"O(episodes * steps)",spaceComplexity:"O(S*A)",difficulty:"medium",tags:["reinforcement-learning","grid","q-learning","ai"],price:30,generatedBy:"Kitahub AI",generationDate:"2026-12-16",
+    code:{pseudocode:`PROCEDURE QLearn(env, episodes, alpha, gamma)
+  Q = zeros(states, actions)
+  FOR e = 1 TO episodes DO
+    s = env.reset()
+    WHILE not terminal(s) DO
+      a = ChooseAction(Q,s)
+      s2, r = env.step(a)
+      Q[s,a] = Q[s,a] + alpha * (r + gamma*MAX(Q[s2,*]) - Q[s,a])
+      s = s2
+    END WHILE
+  END FOR
+  RETURN Q
+END PROCEDURE`,
+      javascript:`function qLearn(episodes, alpha=0.1, gamma=0.9){ const Q={}; for(let e=0;e<episodes;e++){ let s='0,0'; for(let t=0;t<50;t++){ const a=pickAction(Q,s); const {s2,r,done}=step(s,a); const maxNext=maxQ(Q,s2); Q[key(s,a)]=(Q[key(s,a)]||0)+alpha*(r+gamma*maxNext-(Q[key(s,a)]||0)); s=s2; if(done) break; } } return Q; }`,
+      python:`def q_learn(episodes, alpha=0.1, gamma=0.9):
+    Q = {}
+    for _ in range(episodes):
+        s = (0,0)
+        for _ in range(50):
+            a = pick_action(Q,s)
+            s2,r,done = step(s,a)
+            max_next = max(Q.get((s2,aa),0) for aa in actions)
+            Q[(s,a)] = Q.get((s,a),0) + alpha*(r + gamma*max_next - Q.get((s,a),0))
+            s = s2
+            if done: break
+    return Q`,
+      cpp:`// Q-table update: Q(s,a) += alpha*(r + gamma*max_a' Q(s',a') - Q(s,a));`,
+      java:`// Q-table update: Q[s][a] += alpha*(r + gamma*maxNext - Q[s][a]);`},
+    steps:[{data:[0,0,0,1],highlighted:[3],description:"Reward at goal"},{data:[0,0,5,1],highlighted:[2],description:"Value propagates back"},{data:[2,4,5,1],sorted:[0,1,2,3],description:"Policy learned"}],
+    content:{whatItSolves:"When you don't know the map/model, an agent can learn good actions from rewards.",inputOutput:[{input:"Grid env + episodes",output:"Q-table/policy"}],howItWorks:"Try actions, observe reward and next state, update Q-values using Bellman-style update. Over time values converge toward optimal.",puzzles:[
+      {category:"reality",scenario:"A robot learns a maze by bumping into walls (-1) and reaching exit (+10). What is this?",options:[{label:"A",text:"Reinforcement learning"},{label:"B",text:"Sorting"},{label:"C",text:"Binary search"},{label:"D",text:"Compression"}],correctLabel:"A",explanation:"Learning from rewards/penalties is RL.",vizData:[-1,10],vizSteps:[{data:[-1,10],highlighted:[1],description:"Reward guides learning"}]},
+      {category:"math",scenario:"Gamma (discount) close to 1 means?",options:[{label:"A",text:"Future rewards matter a lot"},{label:"B",text:"Only immediate reward matters"},{label:"C",text:"No learning"},{label:"D",text:"Random policy"}],correctLabel:"A",explanation:"Higher gamma values future returns.",vizData:[0.1,0.9],vizSteps:[{data:[0.1,0.9],highlighted:[1],description:"Gamma 0.9 values future"}]},
+      {category:"science",scenario:"Why explore instead of always exploiting best known action?",options:[{label:"A",text:"To discover possibly better paths"},{label:"B",text:"To slow learning"},{label:"C",text:"Because Q-table is random"},{label:"D",text:"Exploration is not needed"}],correctLabel:"A",explanation:"Exploration prevents getting stuck in suboptimal policy.",vizData:[1,1,1],vizSteps:[{data:[1,1,1],highlighted:[0],description:"Try alternatives"}]},
+      {category:"logic",scenario:"Q-learning updates use...",options:[{label:"A",text:"Reward + discounted best next Q"},{label:"B",text:"Only current reward"},{label:"C",text:"Sorting of actions"},{label:"D",text:"Random overwrite"}],correctLabel:"A",explanation:"The update bootstraps from next-state value.",vizData:[0,5],vizSteps:[{data:[0,5],highlighted:[1],description:"Bootstrap from future"}]}
+    ]},
+  },
+  {
+    slug:"nlp-bag-of-words",name:"NLP Bag-of-Words",category:"nlp",source:"generated",description:"Converts text into token-count vectors for simple NLP tasks like classification and search.",timeComplexity:"O(T)",spaceComplexity:"O(V)",difficulty:"easy",tags:["nlp","text","vectorization","ml"],price:20,generatedBy:"Kitahub AI",generationDate:"2026-12-16",
+    code:{pseudocode:`PROCEDURE BagOfWords(text)
+  tokens = TOKENIZE(LOWERCASE(text))
+  counts = EMPTY MAP
+  FOR EACH token IN tokens DO
+    counts[token] = counts[token] + 1
+  END FOR
+  RETURN counts
+END PROCEDURE`,
+      javascript:`function bagOfWords(text){ const counts={}; for(const t of text.toLowerCase().match(/[a-z0-9']+/g)||[]){ counts[t]=(counts[t]||0)+1; } return counts; }`,
+      python:`import re
+def bag_of_words(text):
+    counts={}
+    for t in re.findall(r"[a-z0-9']+", text.lower()):
+        counts[t]=counts.get(t,0)+1
+    return counts`,
+      cpp:`// tokenize lowercase text and increment unordered_map<string,int> counts[token]`,
+      java:`// tokenize lowercase text and increment HashMap<String,Integer>`},
+    steps:[{data:["i","love","nlp","love"],highlighted:[1,3],description:"Tokenize & count"},{data:[1,2,1],sorted:[0,1,2],description:"Vector/count map"}],
+    content:{whatItSolves:"ML models need numbers. Bag-of-Words turns text into numeric features by word frequency.",inputOutput:[{input:"\"I love NLP, love AI\"",output:"{i:1,love:2,nlp:1,ai:1}"}],howItWorks:"Normalize case, tokenize, count occurrences per token. Optionally remove stopwords and stem.",puzzles:[
+      {category:"reality",scenario:"A spam filter needs numeric input from email text. What's a simple first step?",options:[{label:"A",text:"Bag-of-Words counts"},{label:"B",text:"Bubble sort"},{label:"C",text:"Dijkstra"},{label:"D",text:"Binary tree rotation"}],correctLabel:"A",explanation:"Word counts are basic NLP features.",vizData:[2,1,1],vizSteps:[{data:[2,1,1],highlighted:[0],description:"Word frequencies"}]},
+      {category:"math",scenario:"BoW ignores which information?",options:[{label:"A",text:"Word order"},{label:"B",text:"Word frequency"},{label:"C",text:"Token presence"},{label:"D",text:"Vocabulary"}],correctLabel:"A",explanation:"It is a multiset of words; order is lost.",vizData:[1,2,3],vizSteps:[{data:[1,2,3],highlighted:[0],description:"Order lost"}]},
+      {category:"science",scenario:"Two documents share many same words but different order. BoW vectors will be...",options:[{label:"A",text:"Similar"},{label:"B",text:"Completely unrelated"},{label:"C",text:"Random"},{label:"D",text:"Impossible to compute"}],correctLabel:"A",explanation:"Same frequencies => similar vectors.",vizData:[1,1],vizSteps:[{data:[1,1],sorted:[0,1],description:"Similar counts"}]},
+      {category:"logic",scenario:"Why lowercase before counting?",options:[{label:"A",text:"To treat 'NLP' and 'nlp' as same token"},{label:"B",text:"To encrypt text"},{label:"C",text:"To sort letters"},{label:"D",text:"To remove meaning"}],correctLabel:"A",explanation:"Normalization reduces accidental duplicates.",vizData:["NLP","nlp"],vizSteps:[{data:["NLP","nlp"],sorted:[0,1],description:"Normalize tokens"}]}
+    ]},
+  },
+  {
+    slug:"naive-bayes-text-classifier",name:"Naive Bayes Text Classifier",category:"nlp",source:"generated",description:"Classifies text by combining word likelihoods with class priors using Bayes' rule (naive independence).",timeComplexity:"O(T + V*C)",spaceComplexity:"O(V*C)",difficulty:"medium",tags:["nlp","classification","probability","ml"],price:28,generatedBy:"Kitahub AI",generationDate:"2026-12-16",
+    code:{pseudocode:`PROCEDURE Classify(text, model)
+  scores = {}
+  FOR EACH class c IN model.classes DO
+    scores[c] = LOG(model.prior[c])
+    FOR EACH token IN TOKENIZE(text) DO
+      scores[c] = scores[c] + LOG(model.likelihood[c][token] + eps)
+    END FOR
+  END FOR
+  RETURN ARGMAX(scores)
+END PROCEDURE`,
+      javascript:`function classify(text, model){ let best=null,bestScore=-Infinity; const tokens=tokenize(text); for(const c of Object.keys(model.prior)){ let s=Math.log(model.prior[c]); for(const t of tokens){ s+=Math.log((model.like[c][t]||1e-6)); } if(s>bestScore){bestScore=s; best=c;} } return best; }`,
+      python:`import math
+def classify(text, model):
+    best,best_score=None,-1e18
+    for c in model['prior']:
+        s=math.log(model['prior'][c])
+        for t in tokenize(text):
+            s+=math.log(model['like'][c].get(t,1e-6))
+        if s>best_score: best,best_score=c,s
+    return best`,
+      cpp:`// sum log priors and log-likelihoods per class; return argmax`,
+      java:`// sum log priors and log-likelihoods per class; return argmax`},
+    steps:[{data:[0.7,0.3],highlighted:[0],description:"Start with priors"},{data:[0.9,0.1],highlighted:[0],description:"Update with word evidence"},{data:[0.9,0.1],sorted:[0],description:"Pick most probable class"}],
+    content:{whatItSolves:"Fast baseline for spam detection/sentiment: computes which class most likely produced the words.",inputOutput:[{input:"\"win free money\"",output:"spam"}],howItWorks:"Use Bayes rule P(class|words) ∝ P(class)ΠP(word|class). Naive assumption: words independent given class. Logs avoid underflow.",puzzles:[
+      {category:"reality",scenario:"Email contains 'free', 'win', 'prize'. Which class likely increases?",options:[{label:"A",text:"Spam"},{label:"B",text:"Inbox"},{label:"C",text:"Neither"},{label:"D",text:"Random"}],correctLabel:"A",explanation:"Those tokens have high likelihood under spam.",vizData:[0.2,0.8],vizSteps:[{data:[0.2,0.8],highlighted:[1],description:"Spam probability rises"}]},
+      {category:"math",scenario:"Why use logs?",options:[{label:"A",text:"Products of tiny probabilities underflow"},{label:"B",text:"Logs sort words"},{label:"C",text:"To remove priors"},{label:"D",text:"No reason"}],correctLabel:"A",explanation:"Summing logs is numerically stable.",vizData:[0.0001],vizSteps:[{data:[0.0001],highlighted:[0],description:"Tiny values"}]},
+      {category:"science",scenario:"The 'naive' assumption is...",options:[{label:"A",text:"Words are conditionally independent given class"},{label:"B",text:"Words are always dependent"},{label:"C",text:"No probabilities used"},{label:"D",text:"Classes are random"}],correctLabel:"A",explanation:"Independence simplifies computation.",vizData:[1],vizSteps:[{data:[1],highlighted:[0],description:"Independence assumption"}]},
+      {category:"logic",scenario:"If a word never appears in a class, what helps?",options:[{label:"A",text:"Smoothing (add small epsilon)"},{label:"B",text:"Divide by zero"},{label:"C",text:"Ignore all words"},{label:"D",text:"Crash"}],correctLabel:"A",explanation:"Smoothing avoids zero probabilities.",vizData:[0,0.001],vizSteps:[{data:[0,0.001],highlighted:[1],description:"Use epsilon"}]}
+    ]}
+  },
 ];
 
 export function getGeneratedAlgorithmBySlug(slug) {
