@@ -394,35 +394,14 @@ export default function AlgorithmDetail({ algorithm }) {
           )}
 
           {/* SECTION 5: Test With Your Own Data */}
-          {status !== "loading" && (
-            <motion.section
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.5 }}
-            >
-              {user ? (
-                <CustomDataPlayground algorithm={algorithm} user={user} />
-              ) : (
-                <div className="bg-gradient-to-br from-kitahub-navy to-purple-700 rounded-2xl p-8 text-white text-center">
-                  <FlaskConical className="w-10 h-10 mx-auto mb-4 text-kitahub-gold" />
-                  <h3 className="text-2xl font-bold mb-2">
-                    Test This Algorithm With Your Data
-                  </h3>
-                  <p className="text-white/70 mb-6 max-w-md mx-auto">
-                    Sign in to run <strong>{algorithm.name}</strong> on your own
-                    custom input and see the result instantly.
-                  </p>
-                  <button
-                    onClick={() => setShowAuth(true)}
-                    className="inline-flex items-center gap-2 px-8 py-3 bg-white text-kitahub-navy rounded-full font-semibold hover:bg-gray-50 transition-colors shadow-2xl"
-                  >
-                    Sign In to Test
-                  </button>
-                </div>
-              )}
-            </motion.section>
-          )}
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.5 }}
+          >
+            <CustomDataPlayground algorithm={algorithm} user={user} />
+          </motion.section>
         </div>
       </Container>
 

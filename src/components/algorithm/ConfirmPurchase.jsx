@@ -17,7 +17,12 @@ export default function ConfirmPurchase({ open, onClose, algorithm, onPurchased,
     }
     setStatus("loading");
     try {
-      const result = await resolvePurchase(algorithm.slug);
+      const result = await resolvePurchase({
+        slug: algorithm.slug,
+        name: algorithm.name,
+        price: algorithm.price ?? 0,
+        source: algorithm.source || "known",
+      });
       if (result.ok) {
         setStatus("done");
         onPurchased?.(result.purchased);

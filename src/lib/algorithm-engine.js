@@ -8,6 +8,10 @@ const CATEGORY = {
   "binary-search-tree": "tree",
   "fibonacci": "dp", "knapsack": "dp", "longest-common-subsequence": "dp",
   "n-queens": "backtracking", "fisher-yates-shuffle": "shuffling",
+  "maze-solver-bfs": "maze",
+  "quadratic-solver": "math-solver",
+  "mod-pow-calculator": "math-solver",
+  "prime-factorization": "math-solver",
 };
 
 function parseNumbers(text) {
@@ -363,6 +367,111 @@ function neuralClusterer(arr, k) {
   return `Cluster centers (k=${kk}): [${centroids.map((c) => c.toFixed(2)).join(", ")}]`;
 }
 
+function parseMaze(text) {
+  const rows = text
+    .split(/[|\n;]+/)
+    .map((r) => r.replace(/\r/g, "").trimEnd())
+    .filter((r) => r.trim().length > 0);
+  if (!rows.length) return null;
+  const width = Math.max(...rows.map((r) => r.length));
+  const grid = rows.map((r) => r.padEnd(width, ".").split(""));
+  return { grid, h: grid.length, w: width };
+}
+
+function solveMazeBfs(text) {
+  const parsed = parseMaze(text);
+  if (!parsed) return "Enter a maze grid";
+  const { grid, h, w } = parsed;
+  let start = null, end = null;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const c = grid[y][x];
+      if (c === "S") start = { x, y };
+      if (c === "E") end = { x, y };
+    }
+  }
+  if (!start || !end) return "Maze must include 'S' (start) and 'E' (end). Example: S..#|.#..|..#.|#..E";
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  const key = (x, y) => `${x},${y}`;
+  const prev = new Map();
+  const q = [start];
+  prev.set(key(start.x, start.y), null);
+  while (q.length) {
+    const cur = q.shift();
+    if (cur.x === end.x && cur.y === end.y) break;
+    for (const [dx, dy] of dirs) {
+      const nx = cur.x + dx, ny = cur.y + dy;
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      if (grid[ny][nx] === "#") continue;
+      const k = key(nx, ny);
+      if (prev.has(k)) continue;
+      prev.set(k, cur);
+      q.push({ x: nx, y: ny });
+    }
+  }
+  const endKey = key(end.x, end.y);
+  if (!prev.has(endKey)) return "No path found from S to E";
+  const path = [];
+  let cur = end;
+  while (cur) { path.push(cur); cur = prev.get(key(cur.x, cur.y)); }
+  path.reverse();
+  const route = path.map((p) => `(${p.x},${p.y})`).join(" -> ");
+  return `Path found! Steps: ${path.length - 1} | Route: ${route}`;
+}
+
+function solveQuadratic(input) {
+  const nums = input.match(/-?\d+(?:\.\d+)?/g)?.map(Number) || [];
+  if (nums.length < 3) return "Enter a, b, c for ax² + bx + c = 0 (e.g. 1, -3, 2)";
+  const [a, b, c] = nums;
+  if (a === 0) {
+    if (b === 0) return c === 0 ? "Infinite solutions" : "No solution";
+    const x = -c / b;
+    return `Linear solution: x = ${x}`;
+  }
+  const d = b * b - 4 * a * c;
+  if (d > 0) {
+    const x1 = (-b + Math.sqrt(d)) / (2 * a);
+    const x2 = (-b - Math.sqrt(d)) / (2 * a);
+    return `Two real roots: x1 = ${x1}, x2 = ${x2} (D=${d})`;
+  }
+  if (d === 0) {
+    const x = -b / (2 * a);
+    return `One real root: x = ${x} (D=0)`;
+  }
+  const real = (-b / (2 * a)).toFixed(6);
+  const imag = (Math.sqrt(-d) / (2 * a)).toFixed(6);
+  return `Complex roots: ${real} + ${imag}i, ${real} - ${imag}i (D=${d})`;
+}
+
+function modPow(base, exp, mod) {
+  let b = BigInt(Math.floor(base));
+  let e = BigInt(Math.floor(exp));
+  const m = BigInt(Math.floor(mod));
+  if (m <= 0n) return "Mod must be > 0";
+  if (e < 0n) return "Exponent must be >= 0";
+  let res = 1n % m;
+  b = ((b % m) + m) % m;
+  while (e > 0n) {
+    if (e & 1n) res = (res * b) % m;
+    b = (b * b) % m;
+    e >>= 1n;
+  }
+  return `${base}^${exp} mod ${mod} = ${res.toString()}`;
+}
+
+function primeFactors(n) {
+  let x = Math.floor(Math.abs(n));
+  if (x < 2) return `Enter an integer >= 2 (got ${n})`;
+  const factors = [];
+  for (let p = 2; p * p <= x; p++) {
+    while (x % p === 0) { factors.push(p); x = x / p; }
+  }
+  if (x > 1) factors.push(x);
+  const grouped = factors.reduce((acc, v) => { acc[v] = (acc[v] || 0) + 1; return acc; }, {});
+  const pretty = Object.entries(grouped).map(([p, c]) => (c === 1 ? p : `${p}^${c}`)).join(" * ");
+  return `Prime factors of ${n}: ${pretty}`;
+}
+
 export function computeResult(algorithm, mainText, secondaryText) {
   const slug = algorithm?.slug;
   const cat = CATEGORY[slug] || "sorting";
@@ -445,6 +554,26 @@ export function computeResult(algorithm, mainText, secondaryText) {
         if (!arr.length) return { ok: false, error: "Enter items separated by commas or spaces (numbers or names)" };
         return { ok: true, label: fisherYates(arr) };
       }
+      case "maze": {
+        if (!mainText.trim()) return { ok: false, error: "Paste a maze grid using S, E, #, . (rows separated by new lines or |)" };
+        return { ok: true, label: solveMazeBfs(mainText) };
+      }
+      case "math-solver": {
+        if (slug === "quadratic-solver") {
+          return { ok: true, label: solveQuadratic(mainText) };
+        }
+        if (slug === "mod-pow-calculator") {
+          const nums = mainText.match(/-?\d+/g)?.map(Number) || [];
+          if (nums.length < 3) return { ok: false, error: "Enter base, exponent, mod (e.g. 2, 10, 1000)" };
+          return { ok: true, label: modPow(nums[0], nums[1], nums[2]) };
+        }
+        if (slug === "prime-factorization") {
+          const nums = mainText.match(/-?\d+/g)?.map(Number) || [];
+          if (nums.length < 1) return { ok: false, error: "Enter an integer to factor (e.g. 360)" };
+          return { ok: true, label: primeFactors(nums[0]) };
+        }
+        return { ok: false, error: "Unsupported math solver" };
+      }
       default:
         return { ok: false, error: "Unsupported algorithm" };
     }
@@ -482,6 +611,13 @@ export function engineGuidance(algorithm) {
       return { data: "Board size N", hint: "e.g. 8  → count of solutions" };
     case "shuffling":
       return { data: "An array of numbers or names", hint: "e.g. 1, 2, 3, 4, 5  or  Ana, Bob, Ciro" };
+    case "maze":
+      return { data: "Maze grid (S=start, E=end, #=wall, .=path). Separate rows with new lines or |", hint: "e.g. S..#|.#..|..#.|#..E" };
+    case "math-solver":
+      if (slug === "quadratic-solver") return { data: "Coefficients a, b, c for ax² + bx + c = 0", hint: "e.g. 1, -3, 2" };
+      if (slug === "mod-pow-calculator") return { data: "base, exponent, mod", hint: "e.g. 2, 100, 1000000007" };
+      if (slug === "prime-factorization") return { data: "A positive integer", hint: "e.g. 360" };
+      return { data: "Math input", hint: "Enter values" };
     default:
       return { data: "Input data", hint: "Enter your values" };
   }

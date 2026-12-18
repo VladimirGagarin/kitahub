@@ -9,15 +9,20 @@ import {
 import { computeResult, engineGuidance, getEngineCategory } from "@/lib/algorithm-engine";
 
 const DAILY_LIMIT = 3;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 function todayKey() {
   return new Date().toISOString().slice(0, 10);
 }
 
+function usageKey(userId) {
+  return `kitahub-engine-${userId || "guest"}`;
+}
+
 function loadUsage(userId) {
   if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(`kitahub-engine-${userId || "anon"}`);
+    const raw = localStorage.getItem(usageKey(userId));
     if (!raw) return { date: todayKey(), count: 0 };
     const parsed = JSON.parse(raw);
     if (parsed.date !== todayKey()) return { date: todayKey(), count: 0 };
@@ -29,19 +34,27 @@ function loadUsage(userId) {
 
 function saveUsage(userId, usage) {
   try {
-    localStorage.setItem(`kitahub-engine-${userId || "anon"}`, JSON.stringify(usage));
+    localStorage.setItem(usageKey(userId), JSON.stringify(usage));
   } catch {}
 }
 
 function maxLengthFor(category) {
   if (category === "graph") return 10;
   if (category === "dp" || category === "backtracking") return 1;
+  if (category === "maze") return 400;
+  if (category === "math-solver") return 10;
   return 10;
 }
 
 function elementCount(category, mainText) {
   if (category === "graph") {
     return mainText.split(/[\s,;]+/).filter(Boolean).length;
+  }
+  if (category === "maze") {
+    return mainText.replace(/\s+/g, "").length;
+  }
+  if (category === "math-solver") {
+    return (mainText.match(/-?\d+(?:\.\d+)?/g) || []).length;
   }
   return mainText.split(/[\s,;|]+/).filter(Boolean).length;
 }
@@ -54,16 +67,20 @@ export default function CustomDataPlayground({ algorithm, user }) {
   const fileRef = useRef(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
-  const [usage, setUsage] = useState(() => {
-    if (typeof window === "undefined") return null;
-    return loadUsage(user?.id);
-  });
+  const [usageOverride, setUsageOverride] = useState(null);
   const [focused, setFocused] = useState(false);
 
   const category = getEngineCategory(algorithm);
   const guidance = engineGuidance(algorithm);
   const maxLen = maxLengthFor(category);
   const usesSearchSecondary = category === "searching" || category === "graph";
+  const storageKey = usageKey(user?.id);
+  const usage =
+    usageOverride?.key === storageKey
+      ? usageOverride.value
+      : typeof window === "undefined"
+        ? { date: todayKey(), count: 0 }
+        : loadUsage(user?.id);
   const usedToday = usage?.date === todayKey() ? usage.count : 0;
   const remaining = Math.max(0, DAILY_LIMIT - usedToday);
 
@@ -72,6 +89,11 @@ export default function CustomDataPlayground({ algorithm, user }) {
   const handleFile = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_FILE_BYTES) {
+      setError("File is too large. Maximum size is 10 MB.");
+      e.target.value = "";
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const text = String(reader.result || "");
@@ -88,6 +110,9 @@ export default function CustomDataPlayground({ algorithm, user }) {
       setMain(body);
       setFileName(file.name);
       setError("");
+    };
+    reader.onerror = () => {
+      setError("Could not read the file. Please try again.");
     };
     reader.readAsText(file, "UTF-8");
     e.target.value = "";
@@ -119,7 +144,7 @@ export default function CustomDataPlayground({ algorithm, user }) {
     }
 
     const nextUsage = { date: todayKey(), count: usedToday + 1 };
-    setUsage(nextUsage);
+    setUsageOverride({ key: storageKey, value: nextUsage });
     saveUsage(user?.id, nextUsage);
     setResult({ ...res, listLabel: label.trim() || "Items" });
   };
@@ -144,6 +169,7 @@ export default function CustomDataPlayground({ algorithm, user }) {
             <h2 className="font-bold text-gray-900 dark:text-white">Test With Your Own Data</h2>
             <p className="text-xs text-gray-500 dark:text-gray-400">
               Run <strong>{algorithm.name}</strong> on your custom input
+              {!user && <span className="ml-1 text-kitahub-gold">(guest)</span>}
             </p>
           </div>
         </div>
@@ -208,7 +234,7 @@ export default function CustomDataPlayground({ algorithm, user }) {
           <div>
             <label className="flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-1">
               <FileText className="w-3 h-3" />
-              Or upload a file (.csv / .txt)
+              Or upload a file (.csv / .txt, max 10 MB)
             </label>
             <input ref={fileRef} type="file" accept=".csv,.txt,text/plain,text/csv" onChange={handleFile} className="hidden" />
             <button
@@ -308,7 +334,7 @@ export default function CustomDataPlayground({ algorithm, user }) {
 
               {result.found === false && (
                 <p className="text-xs text-amber-700 dark:text-amber-300 mb-2">
-                  "{result.target}" was not found in your list of {result.items?.length ?? 0} item(s).
+                  &ldquo;{result.target}&rdquo; was not found in your list of {result.items?.length ?? 0} item(s).
                   Try a different target value.
                 </p>
               )}

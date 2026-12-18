@@ -8,7 +8,7 @@ import { shufflingAlgorithms } from "./shuffling";
 import { greedyAlgorithms } from "./greedy";
 import { divideAndConquerAlgorithms } from "./divide-and-conquer";
 
-export const knownAlgorithms = [
+const BASE_KNOWN = [
   ...sortingAlgorithms,
   ...searchingAlgorithms,
   ...graphAlgorithms,
@@ -19,6 +19,15 @@ export const knownAlgorithms = [
   ...greedyAlgorithms,
   ...divideAndConquerAlgorithms,
 ];
+
+export const knownAlgorithms = BASE_KNOWN.map((algo) => ({
+  visibility: "public",
+  madeFor: "fyp",
+  madeTo: null,
+  purchasedTimes: 0,
+  ...algo,
+  source: "known",
+}));
 
 export function getKnownAlgorithmBySlug(slug) {
   return knownAlgorithms.find((algo) => algo.slug === slug);

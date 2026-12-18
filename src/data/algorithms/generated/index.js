@@ -1,4 +1,4 @@
-export const generatedAlgorithms = [
+const BASE_GENERATED = [
   {
     slug: "adaptive-pathfinder",
     name: "Adaptive Pathfinder",
@@ -919,8 +919,247 @@ def classify(text, model):
       {category:"science",scenario:"The 'naive' assumption is...",options:[{label:"A",text:"Words are conditionally independent given class"},{label:"B",text:"Words are always dependent"},{label:"C",text:"No probabilities used"},{label:"D",text:"Classes are random"}],correctLabel:"A",explanation:"Independence simplifies computation.",vizData:[1],vizSteps:[{data:[1],highlighted:[0],description:"Independence assumption"}]},
       {category:"logic",scenario:"If a word never appears in a class, what helps?",options:[{label:"A",text:"Smoothing (add small epsilon)"},{label:"B",text:"Divide by zero"},{label:"C",text:"Ignore all words"},{label:"D",text:"Crash"}],correctLabel:"A",explanation:"Smoothing avoids zero probabilities.",vizData:[0,0.001],vizSteps:[{data:[0,0.001],highlighted:[1],description:"Use epsilon"}]}
     ]}
+  }  ,
+  {
+    slug: "maze-solver-bfs",
+    name: "Maze Solver (BFS Shortest Path)",
+    category: "puzzle",
+    source: "generated",
+    description: "Finds the shortest path through a grid maze from S to E using Breadth-First Search.",
+    timeComplexity: "O(R * C)",
+    spaceComplexity: "O(R * C)",
+    difficulty: "medium",
+    tags: ["maze", "bfs", "grid", "pathfinding"],
+    price: 28,
+    generatedBy: "Kitahub AI",
+    generationDate: "2026-12-18",
+    code: {
+      pseudocode: `PROCEDURE SolveMaze(grid)
+  FIND start S and goal E
+  queue = [S]; visited = {S}
+  WHILE queue not empty DO
+    cur = DEQUEUE(queue)
+    IF cur == E THEN RETURN RECONSTRUCT_PATH(cur) END IF
+    FOR each neighbor (up,down,left,right) DO
+      IF inside grid AND not wall AND not visited THEN
+        mark visited; parent[neighbor]=cur; ENQUEUE(neighbor)
+      END IF
+    END FOR
+  END WHILE
+  RETURN "No path"
+END PROCEDURE`,
+      javascript: `function solveMaze(grid, rows, cols) {
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  const key = (x,y) => x+','+y;
+  let start, end;
+  for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) {
+    if (grid[y][x]==='S') start={x,y};
+    if (grid[y][x]==='E') end={x,y};
+  }
+  const q=[start], prev=new Map([[key(start.x,start.y), null]]);
+  while (q.length) {
+    const cur=q.shift();
+    if (cur.x===end.x && cur.y===end.y) break;
+    for (const [dx,dy] of dirs) {
+      const nx=cur.x+dx, ny=cur.y+dy, k=key(nx,ny);
+      if (nx<0||ny<0||nx>=cols||ny>=rows) continue;
+      if (grid[ny][nx]==='#' || prev.has(k)) continue;
+      prev.set(k, cur); q.push({x:nx,y:ny});
+    }
+  }
+  const path=[]; let cur=end;
+  while (cur){ path.push(cur); cur=prev.get(key(cur.x,cur.y)); }
+  return path.reverse();
+}`,
+      python: `from collections import deque
+
+def solve_maze(grid):
+    h, w = len(grid), len(grid[0])
+    start = end = None
+    for y in range(h):
+        for x in range(w):
+            if grid[y][x] == 'S': start = (x,y)
+            if grid[y][x] == 'E': end = (x,y)
+    q = deque([start])
+    prev = {start: None}
+    for x,y in list(q):
+        pass
+    while q:
+        x,y = q.popleft()
+        if (x,y) == end: break
+        for dx,dy in [(1,0),(-1,0),(0,1),(0,-1)]:
+            nx,ny = x+dx, y+dy
+            if 0<=nx<w and 0<=ny<h and grid[ny][nx] != '#' and (nx,ny) not in prev:
+                prev[(nx,ny)] = (x,y); q.append((nx,ny))
+    path=[]; cur=end
+    while cur: path.append(cur); cur=prev.get(cur)
+    return list(reversed(path))`,
+      cpp: `// BFS shortest path on a grid maze from S to E
+// Use queue<pair<int,int>> + parent matrix, then reconstruct path.`,
+      java: `// BFS shortest path on a grid maze from S to E
+// Use ArrayDeque<int[]> + parent map, then reconstruct path.`
+    },
+    steps:[
+      {data:[1,0,1],highlighted:[0],description:"Locate S and E"},
+      {data:[1,0,1],highlighted:[1],description:"Expand neighbors level by level"},
+      {data:[1,0,1],sorted:[0,1,2],description:"Shortest path reconstructed"}
+    ],
+    content:{
+      whatItSolves:"Mazes can be modeled as grids where each open cell is a node. BFS guarantees the shortest path in unweighted grids.",
+      inputOutput:[{input:"S..#|.#..|..#.|#..E",output:"Shortest route coordinates from S to E"}],
+      howItWorks:"Treat each walkable cell as a graph node connected to 4-neighbors. BFS explores in waves from S, so the first time it reaches E is the shortest path. Reconstruct by following parent links.",
+      puzzles:[
+        {category:"reality",scenario:"A warehouse robot must reach a charging dock in the fewest moves on a grid floor. Which approach fits?",options:[{label:"A",text:"BFS on the grid"},{label:"B",text:"Sort the cells"},{label:"C",text:"Binary search"},{label:"D",text:"Random walk"}],correctLabel:"A",explanation:"BFS gives shortest path in an unweighted grid.",vizData:[0,1,2,3],vizSteps:[{data:[0,1,2,3],highlighted:[0],description:"Start"},{data:[0,1,2,3],highlighted:[3],description:"Goal reached by shortest wave"}]},
+        {category:"math",scenario:"Why does BFS return the shortest path in this maze?",options:[{label:"A",text:"It explores nodes in increasing distance from start"},{label:"B",text:"It prefers walls"},{label:"C",text:"It uses randomness"},{label:"D",text:"It sorts coordinates"}],correctLabel:"A",explanation:"Layer-by-layer expansion guarantees first hit is minimal steps.",vizData:[1,2,3],vizSteps:[{data:[1,2,3],sorted:[0,1,2],description:"Distance layers"}]},
+        {category:"science",scenario:"A lab rat maze is modeled as cells. What does a wall ('#') represent?",options:[{label:"A",text:"A blocked edge/state"},{label:"B",text:"The goal"},{label:"C",text:"A shorter path"},{label:"D",text:"A visited node"}],correctLabel:"A",explanation:"Walls remove possible transitions.",vizData:[1,0,1],vizSteps:[{data:[1,0,1],highlighted:[1],description:"Blocked"}]},
+        {category:"logic",scenario:"If there is no path to E, what should the solver return?",options:[{label:"A",text:"No path found"},{label:"B",text:"The longest path"},{label:"C",text:"Zero as the goal"},{label:"D",text:"A random cell"}],correctLabel:"A",explanation:"The search exhausts reachable cells without reaching E.",vizData:[0],vizSteps:[{data:[0],highlighted:[0],description:"Unreachable"}]}
+      ]
+    }
   },
+  {
+    slug: "quadratic-solver",
+    name: "Quadratic Equation Solver",
+    category: "math",
+    source: "generated",
+    description: "Solves ax^2 + bx + c = 0, including real and complex roots.",
+    timeComplexity: "O(1)",
+    spaceComplexity: "O(1)",
+    difficulty: "easy",
+    tags: ["math", "algebra", "roots", "equation"],
+    price: 18,
+    generatedBy: "Kitahub AI",
+    generationDate: "2026-12-18",
+    code: {
+      pseudocode: `PROCEDURE SolveQuadratic(a,b,c)
+  IF a == 0 THEN RETURN SolveLinear(b,c) END IF
+  D = b*b - 4*a*c
+  IF D > 0 THEN RETURN (-b ± sqrt(D)) / (2*a) END IF
+  IF D == 0 THEN RETURN -b / (2*a) END IF
+  RETURN complex roots
+END PROCEDURE`,
+      javascript: `function solveQuadratic(a,b,c){ const D=b*b-4*a*c; if(D>=0){ const s=Math.sqrt(D); return [(-b+s)/(2*a),(-b-s)/(2*a)]; } const r=-b/(2*a), i=Math.sqrt(-D)/(2*a); return [r+'+'+i+'i', r+'-'+i+'i']; }`,
+      python: `import math, cmath
+def solve_quadratic(a,b,c):
+    d = b*b - 4*a*c
+    if d >= 0:
+        s = math.sqrt(d)
+        return ((-b+s)/(2*a), (-b-s)/(2*a))
+    return ((-b+cmath.sqrt(d))/(2*a), (-b-cmath.sqrt(d))/(2*a))`,
+      cpp: `// compute D=b*b-4*a*c and output real or complex roots`,
+      java: `// compute discriminant and return roots`
+    },
+    steps:[{data:[1,-3,2],highlighted:[0,1,2],description:"Read a,b,c"},{data:[1],highlighted:[0],description:"Compute discriminant"},{data:[2,1],sorted:[0,1],description:"Return roots"}],
+    content:{
+      whatItSolves:"Many real problems reduce to quadratic equations (projectiles, areas, optimization). This solver handles all discriminant cases.",
+      inputOutput:[{input:"a=1,b=-3,c=2",output:"x1=2, x2=1"},{input:"a=1,b=2,c=5",output:"complex roots"}],
+      howItWorks:"Compute discriminant D=b^2-4ac. If D>0 two real roots, D==0 one real root, D<0 complex conjugate roots.",
+      puzzles:[
+        {category:"reality",scenario:"A ball's height is -5t^2 + 20t. When does it hit the ground?",options:[{label:"A",text:"Solve quadratic for t"},{label:"B",text:"Sort times"},{label:"C",text:"Use BFS"},{label:"D",text:"Pick random t"}],correctLabel:"A",explanation:"Setting height to zero gives a quadratic in t.",vizData:[-5,20,0],vizSteps:[{data:[-5,20,0],highlighted:[0],description:"Form equation"},{data:[0,4],sorted:[0,1],description:"Roots give times"}]},
+        {category:"math",scenario:"Discriminant D < 0 means?",options:[{label:"A",text:"Two complex roots"},{label:"B",text:"Two real roots"},{label:"C",text:"One real root"},{label:"D",text:"No equation"}],correctLabel:"A",explanation:"Negative discriminant yields complex conjugates.",vizData:[-4],vizSteps:[{data:[-4],highlighted:[0],description:"D is negative"}]},
+        {category:"science",scenario:"Trajectory equations often produce quadratics. Why useful?",options:[{label:"A",text:"Finds physically meaningful roots"},{label:"B",text:"Sorts measurements"},{label:"C",text:"Hashes data"},{label:"D",text:"Draws only"}],correctLabel:"A",explanation:"Roots correspond to valid times/positions.",vizData:[1,-5,6],vizSteps:[{data:[2,3],sorted:[0,1],description:"Roots"}]},
+        {category:"logic",scenario:"If a=0, the equation is...",options:[{label:"A",text:"Linear, not quadratic"},{label:"B",text:"Always complex"},{label:"C",text:"Unsolvable"},{label:"D",text:"Cubic"}],correctLabel:"A",explanation:"The x^2 term disappears.",vizData:[0,2,4],vizSteps:[{data:[0,2,4],highlighted:[0],description:"a is zero"}]}
+      ]
+    }
+  },
+  {
+    slug: "mod-pow-calculator",
+    name: "Modular Exponentiation",
+    category: "math",
+    source: "generated",
+    description: "Computes (base^exponent) mod m efficiently using fast power (binary exponentiation).",
+    timeComplexity: "O(log exponent)",
+    spaceComplexity: "O(1)",
+    difficulty: "easy",
+    tags: ["math", "modulo", "number-theory", "crypto"],
+    price: 16,
+    generatedBy: "Kitahub AI",
+    generationDate: "2026-12-18",
+    code: {
+      pseudocode: `PROCEDURE ModPow(base, exp, mod)
+  result = 1 mod mod
+  base = base mod mod
+  WHILE exp > 0 DO
+    IF exp is odd THEN result = (result*base) mod mod END IF
+    base = (base*base) mod mod
+    exp = FLOOR(exp/2)
+  END WHILE
+  RETURN result
+END PROCEDURE`,
+      javascript: `function modPow(base, exp, mod){ let res=1n%BigInt(mod); let b=BigInt(base)%BigInt(mod); let e=BigInt(exp); while(e>0n){ if(e&1n) res=(res*b)%BigInt(mod); b=(b*b)%BigInt(mod); e>>=1n;} return res; }`,
+      python: `def mod_pow(base, exp, mod):\n    return pow(base, exp, mod)`,
+      cpp: `long long modPow(long long b,long long e,long long m){ long long r=1%m; b%=m; while(e){ if(e&1) r=(__int128)r*b%m; b=(__int128)b*b%m; e>>=1;} return r; }`,
+      java: `static long modPow(long b,long e,long m){ long r=1%m; b%=m; while(e>0){ if((e&1)==1) r=(r*b)%m; b=(b*b)%m; e>>=1;} return r; }`
+    },
+    steps:[{data:[2,10,1000],highlighted:[0],description:"Start with base,exp,mod"},{data:[1024,1000],highlighted:[0],description:"Square-and-multiply"},{data:[24],sorted:[0],description:"Result mod 1000"}],
+    content:{
+      whatItSolves:"Direct exponentiation overflows for big numbers. Modular exponentiation computes huge powers safely and fast (used in cryptography).",
+      inputOutput:[{input:"2, 10, 1000",output:"24"},{input:"7, 128, 13",output:"3"}],
+      howItWorks:"Use binary exponentiation: square the base and halve the exponent each step, multiplying into result when exponent bit is 1. Take mod at every step.",
+      puzzles:[
+        {category:"reality",scenario:"RSA cryptography needs (m^e mod n) for very large e. What algorithm is used?",options:[{label:"A",text:"Fast modular exponentiation"},{label:"B",text:"Linear scan"},{label:"C",text:"Bubble sort"},{label:"D",text:"DFS"}],correctLabel:"A",explanation:"Binary exponentiation makes huge powers feasible.",vizData:[2,100],vizSteps:[{data:[2,100],highlighted:[0],description:"Exponentiate by squaring"}]},
+        {category:"math",scenario:"Why mod at every multiplication?",options:[{label:"A",text:"Keeps numbers small and preserves result mod m"},{label:"B",text:"Changes the answer"},{label:"C",text:"Makes it slower"},{label:"D",text:"Only for primes"}],correctLabel:"A",explanation:"(a*b) mod m = ((a mod m)*(b mod m)) mod m.",vizData:[99,99,10],vizSteps:[{data:[9,9,10],highlighted:[0],description:"Reduce early"}]},
+        {category:"science",scenario:"Hashing uses modular arithmetic because...",options:[{label:"A",text:"It wraps values into a fixed range"},{label:"B",text:"It sorts values"},{label:"C",text:"It removes data"},{label:"D",text:"It needs no CPU"}],correctLabel:"A",explanation:"Mod keeps results bounded.",vizData:[1001,100],vizSteps:[{data:[1],sorted:[0],description:"Wrapped into range"}]},
+        {category:"logic",scenario:"Exponent 0 gives what result for mod>1?",options:[{label:"A",text:"1 mod m"},{label:"B",text:"0"},{label:"C",text:"m"},{label:"D",text:"undefined"}],correctLabel:"A",explanation:"Any number to the power 0 is 1.",vizData:[5,0,7],vizSteps:[{data:[1],sorted:[0],description:"x^0 = 1"}]}
+      ]
+    }
+  },
+  {
+    slug: "prime-factorization",
+    name: "Prime Factorization (Trial Division)",
+    category: "math",
+    source: "generated",
+    description: "Breaks an integer into its prime factors, useful for GCD/LCM, cryptography, and simplification.",
+    timeComplexity: "O(sqrt(n))",
+    spaceComplexity: "O(log n)",
+    difficulty: "easy",
+    tags: ["math", "primes", "number-theory"],
+    price: 16,
+    generatedBy: "Kitahub AI",
+    generationDate: "2026-12-18",
+    code: {
+      pseudocode: `PROCEDURE PrimeFactors(n)
+  factors = []
+  FOR p = 2 WHILE p*p <= n DO
+    WHILE n mod p == 0 DO APPEND p; n = n/p END WHILE
+  END FOR
+  IF n > 1 THEN APPEND n END IF
+  RETURN factors
+END PROCEDURE`,
+      javascript: `function primeFactors(n){ const res=[]; for(let p=2;p*p<=n;p++){ while(n%p===0){res.push(p); n/=p;} } if(n>1) res.push(n); return res; }`,
+      python: `def prime_factors(n):
+    res=[]; p=2
+    while p*p<=n:
+        while n%p==0:
+            res.append(p); n//=p
+        p+=1
+    if n>1: res.append(n)
+    return res`,
+      cpp: `vector<long long> primeFactors(long long n){ vector<long long> r; for(long long p=2;p*p<=n;p++) while(n%p==0){r.push_back(p); n/=p;} if(n>1) r.push_back(n); return r; }`,
+      java: `static List<Long> primeFactors(long n){ List<Long> r=new ArrayList<>(); for(long p=2;p*p<=n;p++) while(n%p==0){r.add(p); n/=p;} if(n>1) r.add(n); return r; }`
+    },
+    steps:[{data:[360],highlighted:[0],description:"Start with n"},{data:[2,2,2,3,3,5],highlighted:[5],description:"Divide out small primes"},{data:[2,2,2,3,3,5],sorted:[0,1,2,3,4,5],description:"Prime factors"}],
+    content:{
+      whatItSolves:"Prime factorization is a core number-theory operation used for simplifying fractions, LCM/GCD, and cryptographic reasoning.",
+      inputOutput:[{input:"360",output:"2 * 2 * 2 * 3 * 3 * 5"},{input:"97",output:"97 (prime)"}],
+      howItWorks:"Try dividing by 2,3,4... while divisor*divisor <= n. Each time it divides evenly, record the factor and reduce n. If remainder > 1, it's prime.",
+      puzzles:[
+        {category:"reality",scenario:"You need to simplify 84/210. First helpful step?",options:[{label:"A",text:"Prime-factor both numbers"},{label:"B",text:"BFS"},{label:"C",text:"Sort digits"},{label:"D",text:"Binary search"}],correctLabel:"A",explanation:"Common prime factors cancel.",vizData:[84,210],vizSteps:[{data:[2,2,3,7],highlighted:[0],description:"Factor 84"}]},
+        {category:"math",scenario:"Why stop at p*p <= n?",options:[{label:"A",text:"If n has a factor > sqrt(n), the other is < sqrt(n)"},{label:"B",text:"Because primes end"},{label:"C",text:"To skip odd numbers only"},{label:"D",text:"No reason"}],correctLabel:"A",explanation:"Factors come in pairs around sqrt(n).",vizData:[49],vizSteps:[{data:[7,7],sorted:[0,1],description:"sqrt boundary"}]},
+        {category:"science",scenario:"Cryptography relies on the fact that...",options:[{label:"A",text:"Factoring large numbers is hard"},{label:"B",text:"Sorting is hard"},{label:"C",text:"Addition is hard"},{label:"D",text:"Graphs are hard"}],correctLabel:"A",explanation:"Large integer factorization is computationally expensive.",vizData:[15],vizSteps:[{data:[3,5],sorted:[0,1],description:"Small easy, big hard"}]},
+        {category:"logic",scenario:"Prime factorization of a prime number p is...",options:[{label:"A",text:"p itself"},{label:"B",text:"1 and p and 2"},{label:"C",text:"No factors"},{label:"D",text:"0"}],correctLabel:"A",explanation:"A prime has no smaller prime divisors.",vizData:[13],vizSteps:[{data:[13],sorted:[0],description:"Prime"}]}
+      ]
+    }
+  }
 ];
+
+export const generatedAlgorithms = BASE_GENERATED.map((algo) => ({
+  visibility: "public",
+  madeFor: "fyp",
+  madeTo: null,
+  purchasedTimes: 0,
+  ...algo,
+  source: "generated",
+}));
 
 export function getGeneratedAlgorithmBySlug(slug) {
   return generatedAlgorithms.find((algo) => algo.slug === slug);

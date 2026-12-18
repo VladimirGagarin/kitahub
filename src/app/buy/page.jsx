@@ -1,21 +1,25 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import {
   ShoppingCart, Sparkles, Lock, ExternalLink, TrendingUp, Package,
-  CheckCircle, LayoutGrid, List, Search, X,
+  CheckCircle, LayoutGrid, List, Search, X, FileText, Trophy,
 } from "lucide-react";
 import { Suspense } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import AuthOverlay from "@/components/ui/AuthOverlay";
-import KitAHub from "@/components/ui/KitAHub";
 import ConfirmPurchase from "@/components/algorithm/ConfirmPurchase";
 import PriceTag from "@/components/algorithm/PriceTag";
+import RequestAlgorithmForm from "@/components/dashboard/RequestAlgorithmForm";
+import { getMyDashboard } from "@/app/actions";
 import { generatedAlgorithms } from "@/data/algorithms/generated";
 import { knownAlgorithms } from "@/data/algorithms/known";
+
+const ALL_ALGORITHMS = [...generatedAlgorithms, ...knownAlgorithms];
+const EMPTY_DASHBOARD = { purchases: [], requests: [], topStats: [] };
 
 function StatCard({ icon: Icon, label, value, color }) {
   return (
@@ -29,6 +33,25 @@ function StatCard({ icon: Icon, label, value, color }) {
           <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
         </div>
       </div>
+    </div>
+  );
+}
+
+function AlgorithmMeta({ algo }) {
+  const count = algo.purchaseCount ?? algo.purchasedTimes ?? 0;
+  const visibility = algo.visibility || "public";
+  const audience = algo.madeTo || algo.madeFor || "fyp";
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-gray-400 dark:text-gray-600">
+      <span className={visibility === "private" ? "text-amber-500" : ""}>{visibility}</span>
+      <span>·</span>
+      <span>madeFor: {audience}</span>
+      {count > 0 && (
+        <span className="inline-flex items-center gap-1 text-kitahub-gold">
+          <Trophy className="w-3 h-3" /> {count} bought
+        </span>
+      )}
     </div>
   );
 }
@@ -82,6 +105,7 @@ function MarketItem({
           <p className="text-[11px] text-gray-400 dark:text-gray-600">
             {algo.category} · {algo.difficulty}
           </p>
+          <div className="mt-2"><AlgorithmMeta algo={algo} /></div>
         </div>
         <div className="px-5 py-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-2">
           <button
@@ -136,6 +160,7 @@ function MarketItem({
         <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
           {algo.category} · {algo.difficulty}
         </p>
+        <AlgorithmMeta algo={algo} />
       </div>
       <div className="flex items-center gap-1 shrink-0">
         {isOwned && (
@@ -166,7 +191,7 @@ function MarketItem({
   );
 }
 
-function MarketSection({ title, subtitle, icon: Icon, items, purchased, view, onBuy, emptyLabel }) {
+function MarketSection({ title, subtitle, icon: Icon, items, purchased, view, onBuy }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
@@ -193,6 +218,7 @@ function MarketSection({ title, subtitle, icon: Icon, items, purchased, view, on
 }
 
 function MarketContent() {
+  const router = useRouter();
   const { data: session, status, update } = useSession();
   const user = session?.user;
   const searchParams = useSearchParams();
@@ -202,33 +228,72 @@ function MarketContent() {
   const [tabs, setTabs] = useState("all"); // all | generated | known
   const [priceFilter, setPriceFilter] = useState("all"); // all | low | high
   const [query, setQuery] = useState("");
-  const [confirmSlug, setConfirmSlug] = useState(null);
+  const [confirmOverride, setConfirmOverride] = useState(null);
+  const [dismissedBuyParam, setDismissedBuyParam] = useState(null);
+  const [dashboard, setDashboard] = useState(EMPTY_DASHBOARD);
 
-  const allAlgorithms = [...generatedAlgorithms, ...knownAlgorithms];
+  const statsMap = useMemo(
+    () => Object.fromEntries((dashboard.topStats || []).map((s) => [s.slug, s])),
+    [dashboard.topStats]
+  );
+  const allAlgorithmsMerged = useMemo(
+    () => ALL_ALGORITHMS.map((a) => ({ ...a, ...(statsMap[a.slug] || {}) })),
+    [statsMap]
+  );
+  const topAlgorithms = useMemo(
+    () => [...allAlgorithmsMerged]
+      .filter((a) => (a.purchaseCount ?? a.purchasedTimes ?? 0) > 0)
+      .sort((a, b) => (b.purchaseCount ?? b.purchasedTimes ?? 0) - (a.purchaseCount ?? a.purchasedTimes ?? 0))
+      .slice(0, 6),
+    [allAlgorithmsMerged]
+  );
 
-  const confirmAlgo = allAlgorithms.find((a) => a.slug === confirmSlug) || null;
+  const refreshDashboard = () => {
+    getMyDashboard().then((res) => {
+      if (res?.ok) {
+        setDashboard({ purchases: res.purchases || [], requests: res.requests || [], topStats: res.topStats || [] });
+      }
+    });
+  };
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    getMyDashboard().then((res) => {
+      if (active && res?.ok) {
+        setDashboard({ purchases: res.purchases || [], requests: res.requests || [], topStats: res.topStats || [] });
+      }
+    });
+    return () => { active = false; };
+  }, [user]);
+
+  const queryConfirmSlug = buyParam
+    && ALL_ALGORITHMS.some((a) => a.slug === buyParam)
+    && dismissedBuyParam !== buyParam
+    ? buyParam
+    : null;
+  const activeConfirmSlug = confirmOverride || queryConfirmSlug;
+  const confirmAlgo = allAlgorithmsMerged.find((a) => a.slug === activeConfirmSlug) || null;
 
   const openConfirm = (algo) => {
     if (!user) {
       setShowAuth(true);
       return;
     }
-    setConfirmSlug(algo.slug);
+    setConfirmOverride(algo.slug);
   };
 
-  useEffect(() => {
-    if (!user) return;
-    const slug = buyParam;
-    if (!slug) return;
-    const algo = allAlgorithms.find((a) => a.slug === slug);
-    if (algo) setConfirmSlug(slug);
-  }, [buyParam, user]);
-
-  const handlePurchased = async (purchasedList) => {
-    await update({ purchased: purchasedList });
-    setConfirmSlug(null);
+  const closeConfirm = () => {
+    setConfirmOverride(null);
+    if (buyParam) setDismissedBuyParam(buyParam);
   };
 
+  const handlePurchased = async () => {
+    await update();
+    refreshDashboard();
+    closeConfirm();
+    router.refresh();
+  };
   const filterByTab = (list) => {
     if (tabs === "generated") return list.filter((a) => a.source === "generated");
     if (tabs === "known") return list.filter((a) => a.source !== "generated");
@@ -249,7 +314,7 @@ function MarketContent() {
     );
   };
 
-  let filtered = filterByQuery(filterByPrice(filterByTab(allAlgorithms)));
+  let filtered = filterByQuery(filterByPrice(filterByTab(allAlgorithmsMerged)));
 
   if (status === "loading") {
     return (
@@ -283,8 +348,8 @@ function MarketContent() {
   }
 
   const purchased = user.purchased || [];
-  const purchasedGenerated = generatedAlgorithms.filter((a) => purchased.includes(a.slug));
-  const purchasedKnown = knownAlgorithms.filter((a) => purchased.includes(a.slug));
+  const purchasedGenerated = allAlgorithmsMerged.filter((a) => a.source === "generated" && purchased.includes(a.slug));
+  const purchasedKnown = allAlgorithmsMerged.filter((a) => a.source !== "generated" && purchased.includes(a.slug));
 
   return (
     <div className="space-y-8">
@@ -311,10 +376,55 @@ function MarketContent() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <StatCard icon={Package} label="Total" value={allAlgorithms.length} color="bg-kitahub-navy/10 dark:bg-kitahub-gold/10 text-kitahub-navy dark:text-kitahub-gold" />
+        <StatCard icon={Package} label="Total" value={ALL_ALGORITHMS.length} color="bg-kitahub-navy/10 dark:bg-kitahub-gold/10 text-kitahub-navy dark:text-kitahub-gold" />
         <StatCard icon={Sparkles} label="Generated" value={generatedAlgorithms.length} color="bg-purple-100 dark:bg-purple-900/30 text-purple-500" />
         <StatCard icon={CheckCircle} label="Purchased" value={purchased.length} color="bg-green-100 dark:bg-green-900/30 text-green-500" />
-        <StatCard icon={TrendingUp} label="Est. Value" value={`$${allAlgorithms.reduce((s, a) => s + (a.price || 0), 0)}`} color="bg-amber-100 dark:bg-amber-900/30 text-amber-500" />
+        <StatCard icon={TrendingUp} label="Est. Value" value={`$${ALL_ALGORITHMS.reduce((s, a) => s + (a.price || 0), 0)}`} color="bg-amber-100 dark:bg-amber-900/30 text-amber-500" />
+      </div>
+
+      {topAlgorithms.length > 0 && (
+        <MarketSection
+          title="Most Purchased"
+          subtitle="Algorithms the community unlocks most often"
+          icon={Trophy}
+          items={topAlgorithms}
+          purchased={purchased}
+          view={view}
+          onBuy={openConfirm}
+        />
+      )}
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-9 h-9 rounded-xl bg-kitahub-navy/10 dark:bg-kitahub-gold/10 flex items-center justify-center">
+              <FileText className="w-5 h-5 text-kitahub-navy dark:text-kitahub-gold" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-gray-900 dark:text-white">Recent Activity</h2>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Purchases recorded on your dashboard</p>
+            </div>
+          </div>
+          {dashboard.purchases.length === 0 ? (
+            <p className="text-sm text-gray-500 dark:text-gray-400">No purchases recorded yet.</p>
+          ) : (
+            <div className="space-y-2">
+              {dashboard.purchases.map((item) => (
+                <div key={item.id} className="flex items-center justify-between gap-3 p-3 rounded-xl border border-gray-200 dark:border-gray-800">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{item.name}</p>
+                    <p className="text-[11px] text-gray-400 dark:text-gray-600">{item.source} · ${item.price}</p>
+                  </div>
+                  <span className="text-[11px] text-gray-400 dark:text-gray-600 shrink-0">
+                    {new Date(item.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <RequestAlgorithmForm requests={dashboard.requests} onChanged={refreshDashboard} />
       </div>
 
       {purchased.length > 0 && (
@@ -404,8 +514,8 @@ function MarketContent() {
               icon={Sparkles}
               items={
                 tabs === "all"
-                  ? filterByPrice(filterByQuery(generatedAlgorithms))
-                  : filterByPrice(filterByQuery(generatedAlgorithms))
+                  ? filterByPrice(filterByQuery(generatedAlgorithms.map(a=>({ ...a, ...(statsMap[a.slug]||{}) }))))
+                  : filterByPrice(filterByQuery(generatedAlgorithms.map(a=>({ ...a, ...(statsMap[a.slug]||{}) }))))
               }
               purchased={purchased}
               view={view}
@@ -417,7 +527,7 @@ function MarketContent() {
               title="Known Algorithms"
               subtitle="You know them — we customize & modify them for your needs"
               icon={Package}
-              items={filterByPrice(filterByQuery(knownAlgorithms))}
+              items={filterByPrice(filterByQuery(knownAlgorithms.map(a=>({ ...a, ...(statsMap[a.slug]||{}) }))))}
               purchased={purchased}
               view={view}
               onBuy={openConfirm}
@@ -431,7 +541,7 @@ function MarketContent() {
         </div>
       </div>
 
-      <ConfirmPurchase open={!!confirmAlgo} onClose={() => setConfirmSlug(null)} algorithm={confirmAlgo} onPurchased={handlePurchased} />
+      <ConfirmPurchase open={!!confirmAlgo} onClose={closeConfirm} algorithm={confirmAlgo} onPurchased={handlePurchased} />
     </div>
   );
 }
