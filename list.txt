@@ -1,0 +1,160 @@
+ML ALGORITHM CATALOG PLAN
+Project: Shelflab / KitAHub
+Total planned: 70
+Batch size: 10
+Batches: 7
+Current published: 10/70 (batch 1 added, not pushed)
+
+STATUS KEY
+NOT_PUBLISHED = planned only
+ADDED = entry exists in source data but not verified live
+PUBLISHED = committed, pushed, and deployed
+LIVE_VERIFIED = page opened and checked on the live site
+
+SOURCE KEY
+KNOWN = src/data/algorithms/known/
+GENERATED = src/data/algorithms/generated/index.js
+
+PAGE ROUTES
+KNOWN = /algorithms/known/<slug>
+GENERATED = /algorithms/generated/<slug>
+
+DEFAULT METADATA FOR ALL ENTRIES
+visibility: public
+madeFor: fyp
+madeTo: null
+purchasedTimes: 0
+
+CATEGORY SLUGS
+Regression = regression
+Instance-Based = instance-based
+Decision Tree = decision-tree
+Clustering = clustering
+Association Rule Learning = association-rule
+Ensemble = ensemble
+Artificial Neural Network = neural-network
+Deep Learning = deep-learning
+
+ESTABLISHMENT PLAN
+1. Add exactly one batch at a time: 10 entries.
+2. KNOWN entries go into category files under src/data/algorithms/known/ and are imported by known/index.js.
+3. GENERATED entries go into src/data/algorithms/generated/index.js.
+4. Each entry must include slug, name, category, source, description, timeComplexity, spaceComplexity, difficulty, tags, price, code, steps, and content.
+5. GENERATED entries must also include generatedBy and generationDate.
+6. Do not connect these to CustomDataPlayground until src/lib/algorithm-engine.js has matching handlers; otherwise custom input may run the wrong engine.
+7. After adding a batch: run lint on changed files, run npm run build, commit, push, then mark the batch PUBLISHED and add it to the published log.
+8. After checking the live pages, mark the batch LIVE_VERIFIED.
+
+BATCH 1 - REGRESSION - 10
+ID   | SLUG                          | SOURCE    | PAGE ROUTE                                        | STATUS
+001  | linear-regression             | KNOWN     | /algorithms/known/linear-regression              | ADDED
+002  | logistic-regression           | KNOWN     | /algorithms/known/logistic-regression            | ADDED
+003  | polynomial-regression         | KNOWN     | /algorithms/known/polynomial-regression          | ADDED
+004  | ridge-regression              | KNOWN     | /algorithms/known/ridge-regression               | ADDED
+005  | lasso-regression              | KNOWN     | /algorithms/known/lasso-regression               | ADDED
+006  | elastic-net-regression        | KNOWN     | /algorithms/known/elastic-net-regression         | ADDED
+007  | support-vector-regression     | KNOWN     | /algorithms/known/support-vector-regression      | ADDED
+008  | gaussian-process-regression   | KNOWN     | /algorithms/known/gaussian-process-regression    | ADDED
+009  | bayesian-ridge-regression     | KNOWN     | /algorithms/known/bayesian-ridge-regression      | ADDED
+010  | huber-regression              | KNOWN     | /algorithms/known/huber-regression               | ADDED
+
+BATCH 2 - INSTANCE-BASED + DECISION TREE - 10
+ID   | SLUG                          | SOURCE    | PAGE ROUTE                                        | STATUS
+011  | k-nearest-neighbors-classification | KNOWN | /algorithms/known/k-nearest-neighbors-classification | NOT_PUBLISHED
+012  | k-nearest-neighbors-regression | KNOWN     | /algorithms/known/k-nearest-neighbors-regression  | NOT_PUBLISHED
+013  | learning-vector-quantization  | KNOWN     | /algorithms/known/learning-vector-quantization    | NOT_PUBLISHED
+014  | locally-weighted-regression   | KNOWN     | /algorithms/known/locally-weighted-regression     | NOT_PUBLISHED
+015  | nearest-centroid-classifier   | KNOWN     | /algorithms/known/nearest-centroid-classifier     | NOT_PUBLISHED
+016  | case-based-reasoning          | KNOWN     | /algorithms/known/case-based-reasoning            | NOT_PUBLISHED
+017  | radius-neighbors-classifier   | KNOWN     | /algorithms/known/radius-neighbors-classifier     | NOT_PUBLISHED
+018  | id3-decision-tree             | KNOWN     | /algorithms/known/id3-decision-tree               | NOT_PUBLISHED
+019  | c45-decision-tree             | KNOWN     | /algorithms/known/c45-decision-tree               | NOT_PUBLISHED
+020  | cart-decision-tree            | KNOWN     | /algorithms/known/cart-decision-tree              | NOT_PUBLISHED
+
+BATCH 3 - DECISION TREE + CLUSTERING - 10
+ID   | SLUG                          | SOURCE    | PAGE ROUTE                                        | STATUS
+021  | chaid-decision-tree           | KNOWN     | /algorithms/known/chaid-decision-tree             | NOT_PUBLISHED
+022  | c50-decision-tree             | KNOWN     | /algorithms/known/c50-decision-tree               | NOT_PUBLISHED
+023  | decision-tree-regression      | KNOWN     | /algorithms/known/decision-tree-regression        | NOT_PUBLISHED
+024  | k-means-clustering            | KNOWN     | /algorithms/known/k-means-clustering              | NOT_PUBLISHED
+025  | k-medoids-clustering          | KNOWN     | /algorithms/known/k-medoids-clustering            | NOT_PUBLISHED
+026  | agglomerative-hierarchical-clustering | KNOWN | /algorithms/known/agglomerative-hierarchical-clustering | NOT_PUBLISHED
+027  | divisive-hierarchical-clustering | KNOWN | /algorithms/known/divisive-hierarchical-clustering | NOT_PUBLISHED
+028  | dbscan-clustering             | KNOWN     | /algorithms/known/dbscan-clustering               | NOT_PUBLISHED
+029  | optics-clustering             | KNOWN     | /algorithms/known/optics-clustering               | NOT_PUBLISHED
+030  | mean-shift-clustering         | KNOWN     | /algorithms/known/mean-shift-clustering           | NOT_PUBLISHED
+
+BATCH 4 - CLUSTERING + ASSOCIATION RULE LEARNING - 10
+ID   | SLUG                          | SOURCE    | PAGE ROUTE                                        | STATUS
+031  | gaussian-mixture-model-clustering | KNOWN | /algorithms/known/gaussian-mixture-model-clustering | NOT_PUBLISHED
+032  | spectral-clustering           | KNOWN     | /algorithms/known/spectral-clustering             | NOT_PUBLISHED
+033  | birch-clustering              | KNOWN     | /algorithms/known/birch-clustering                | NOT_PUBLISHED
+034  | fuzzy-c-means-clustering      | KNOWN     | /algorithms/known/fuzzy-c-means-clustering        | NOT_PUBLISHED
+035  | clarans-clustering            | KNOWN     | /algorithms/known/clarans-clustering              | NOT_PUBLISHED
+036  | apriori-algorithm             | KNOWN     | /algorithms/known/apriori-algorithm               | NOT_PUBLISHED
+037  | eclat-algorithm               | KNOWN     | /algorithms/known/eclat-algorithm                 | NOT_PUBLISHED
+038  | fp-growth-algorithm           | KNOWN     | /algorithms/known/fp-growth-algorithm             | NOT_PUBLISHED
+039  | generalized-sequential-patterns | KNOWN  | /algorithms/known/generalized-sequential-patterns | NOT_PUBLISHED
+040  | prefixspan-algorithm          | KNOWN     | /algorithms/known/prefixspan-algorithm            | NOT_PUBLISHED
+
+BATCH 5 - ASSOCIATION RULE LEARNING + ENSEMBLE - 10
+ID   | SLUG                          | SOURCE    | PAGE ROUTE                                        | STATUS
+041  | spade-algorithm               | KNOWN     | /algorithms/known/spade-algorithm                 | NOT_PUBLISHED
+042  | charm-algorithm               | KNOWN     | /algorithms/known/charm-algorithm                 | NOT_PUBLISHED
+043  | close-algorithm               | KNOWN     | /algorithms/known/close-algorithm                 | NOT_PUBLISHED
+044  | bagging-classifier            | KNOWN     | /algorithms/known/bagging-classifier              | NOT_PUBLISHED
+045  | boosting-classifier           | KNOWN     | /algorithms/known/boosting-classifier             | NOT_PUBLISHED
+046  | adaboost-classifier           | KNOWN     | /algorithms/known/adaboost-classifier             | NOT_PUBLISHED
+047  | random-forest-classifier      | KNOWN     | /algorithms/known/random-forest-classifier        | NOT_PUBLISHED
+048  | extra-trees-classifier        | KNOWN     | /algorithms/known/extra-trees-classifier          | NOT_PUBLISHED
+049  | gradient-boosting-classifier  | KNOWN     | /algorithms/known/gradient-boosting-classifier    | NOT_PUBLISHED
+050  | stacking-ensemble             | KNOWN     | /algorithms/known/stacking-ensemble               | NOT_PUBLISHED
+
+BATCH 6 - ENSEMBLE VARIANTS + ARTIFICIAL NEURAL NETWORK - 10
+ID   | SLUG                          | SOURCE    | PAGE ROUTE                                        | STATUS
+051  | xgboost-classifier            | GENERATED | /algorithms/generated/xgboost-classifier          | NOT_PUBLISHED
+052  | lightgbm-classifier           | GENERATED | /algorithms/generated/lightgbm-classifier         | NOT_PUBLISHED
+053  | catboost-classifier           | GENERATED | /algorithms/generated/catboost-classifier         | NOT_PUBLISHED
+054  | perceptron                    | KNOWN     | /algorithms/known/perceptron                      | NOT_PUBLISHED
+055  | multilayer-perceptron         | KNOWN     | /algorithms/known/multilayer-perceptron           | NOT_PUBLISHED
+056  | backpropagation-algorithm     | KNOWN     | /algorithms/known/backpropagation-algorithm       | NOT_PUBLISHED
+057  | hopfield-network              | KNOWN     | /algorithms/known/hopfield-network                | NOT_PUBLISHED
+058  | radial-basis-function-network | KNOWN     | /algorithms/known/radial-basis-function-network   | NOT_PUBLISHED
+059  | hebbian-learning              | KNOWN     | /algorithms/known/hebbian-learning                | NOT_PUBLISHED
+060  | self-organizing-map           | KNOWN     | /algorithms/known/self-organizing-map             | NOT_PUBLISHED
+
+BATCH 7 - ARTIFICIAL NEURAL NETWORK VARIANT + DEEP LEARNING - 10
+ID   | SLUG                          | SOURCE    | PAGE ROUTE                                        | STATUS
+061  | autoencoder-neural-network    | GENERATED | /algorithms/generated/autoencoder-neural-network  | NOT_PUBLISHED
+062  | convolutional-neural-network  | GENERATED | /algorithms/generated/convolutional-neural-network | NOT_PUBLISHED
+063  | recurrent-neural-network      | GENERATED | /algorithms/generated/recurrent-neural-network    | NOT_PUBLISHED
+064  | long-short-term-memory        | GENERATED | /algorithms/generated/long-short-term-memory      | NOT_PUBLISHED
+065  | gated-recurrent-unit          | GENERATED | /algorithms/generated/gated-recurrent-unit        | NOT_PUBLISHED
+066  | transformer-architecture      | GENERATED | /algorithms/generated/transformer-architecture    | NOT_PUBLISHED
+067  | generative-adversarial-network | GENERATED | /algorithms/generated/generative-adversarial-network | NOT_PUBLISHED
+068  | variational-autoencoder       | GENERATED | /algorithms/generated/variational-autoencoder     | NOT_PUBLISHED
+069  | residual-network              | GENERATED | /algorithms/generated/residual-network            | NOT_PUBLISHED
+070  | deep-q-network                | GENERATED | /algorithms/generated/deep-q-network              | NOT_PUBLISHED
+
+CATEGORY TOTALS
+Regression: 10
+Instance-Based: 7
+Decision Tree: 6
+Clustering: 12
+Association Rule Learning: 8
+Ensemble: 10
+Artificial Neural Network: 8
+Deep Learning: 9
+Total: 70
+
+SOURCE TOTALS
+KNOWN: 57
+GENERATED: 13
+
+PLAYGROUND STATUS
+All 70 entries: NO_ENGINE
+Do not expose custom-data execution for these entries until a matching computeResult case and guidance case are added in src/lib/algorithm-engine.js.
+
+PUBLISHED LOG
+DATE | BATCH | IDS     | COMMIT | ROUTES_CHECKED | STATUS
+(none yet)

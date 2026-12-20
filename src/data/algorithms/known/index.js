@@ -7,6 +7,7 @@ import { backtrackingAlgorithms } from "./backtracking";
 import { shufflingAlgorithms } from "./shuffling";
 import { greedyAlgorithms } from "./greedy";
 import { divideAndConquerAlgorithms } from "./divide-and-conquer";
+import { regressionAlgorithms } from "./regression";
 
 const BASE_KNOWN = [
   ...sortingAlgorithms,
@@ -18,6 +19,7 @@ const BASE_KNOWN = [
   ...shufflingAlgorithms,
   ...greedyAlgorithms,
   ...divideAndConquerAlgorithms,
+  ...regressionAlgorithms,
 ];
 
 export const knownAlgorithms = BASE_KNOWN.map((algo) => ({
