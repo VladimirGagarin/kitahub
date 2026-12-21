@@ -1,9 +1,9 @@
 ML ALGORITHM CATALOG PLAN
 Project: Shelflab / KitAHub
-Total planned: 70
+Total planned: 75
 Batch size: 10
-Batches: 7
-Current published: 20/70 (batch 1 committed, batch 2 added; not deployed)
+Batches: 7 + 1 additional generated set
+Current published: 20/75 (batch 1 committed, batch 2 added, business generated added; not deployed)
 
 STATUS KEY
 NOT_PUBLISHED = planned only
@@ -34,6 +34,7 @@ Association Rule Learning = association-rule
 Ensemble = ensemble
 Artificial Neural Network = neural-network
 Deep Learning = deep-learning
+Business = business
 
 ESTABLISHMENT PLAN
 1. Add exactly one batch at a time: 10 entries.
@@ -134,7 +135,15 @@ ID   | SLUG                          | SOURCE    | PAGE ROUTE                   
 067  | generative-adversarial-network | GENERATED | /algorithms/generated/generative-adversarial-network | NOT_PUBLISHED
 068  | variational-autoencoder       | GENERATED | /algorithms/generated/variational-autoencoder     | NOT_PUBLISHED
 069  | residual-network              | GENERATED | /algorithms/generated/residual-network            | NOT_PUBLISHED
-070  | deep-q-network                | GENERATED | /algorithms/generated/deep-q-network              | NOT_PUBLISHED
+070  | deep-q-network                 | GENERATED | /algorithms/generated/deep-q-network              | NOT_PUBLISHED
+
+ADDITIONAL GENERATED - BUSINESS - 5
+ID   | SLUG                          | SOURCE    | PAGE ROUTE                                        | STATUS
+071  | pricing-algorithm             | GENERATED | /algorithms/generated/pricing-algorithm           | ADDED
+072  | recommendation-algorithm      | GENERATED | /algorithms/generated/recommendation-algorithm    | ADDED
+073  | routing-algorithm             | GENERATED | /algorithms/generated/routing-algorithm           | ADDED
+074  | fraud-algorithm               | GENERATED | /algorithms/generated/fraud-algorithm             | ADDED
+075  | forecasting-algorithm         | GENERATED | /algorithms/generated/forecasting-algorithm       | ADDED
 
 CATEGORY TOTALS
 Regression: 10
@@ -145,14 +154,16 @@ Association Rule Learning: 8
 Ensemble: 10
 Artificial Neural Network: 8
 Deep Learning: 9
-Total: 70
+Business: 5
+Total: 75
 
 SOURCE TOTALS
 KNOWN: 57
-GENERATED: 13
+GENERATED: 18
 
 PLAYGROUND STATUS
-All 70 entries: NO_ENGINE
+Business generated entries: ENGINE_READY
+Remaining planned entries: NO_ENGINE
 Do not expose custom-data execution for these entries until a matching computeResult case and guidance case are added in src/lib/algorithm-engine.js.
 
 PUBLISHED LOG

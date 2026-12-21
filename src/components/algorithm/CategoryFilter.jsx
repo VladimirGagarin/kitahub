@@ -19,6 +19,7 @@ const categories = [
   { id: "math", label: "Math" },
   { id: "machine-learning", label: "Machine Learning" },
   { id: "nlp", label: "NLP" },
+  { id: "business", label: "Business" },
 ];
 
 export default function CategoryFilter({ activeCategory = "all" }) {

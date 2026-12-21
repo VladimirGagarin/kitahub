@@ -12,6 +12,11 @@ const CATEGORY = {
   "quadratic-solver": "math-solver",
   "mod-pow-calculator": "math-solver",
   "prime-factorization": "math-solver",
+  "pricing-algorithm": "business",
+  "recommendation-algorithm": "business",
+  "routing-algorithm": "business",
+  "fraud-algorithm": "business",
+  "forecasting-algorithm": "business",
 };
 
 function parseNumbers(text) {
@@ -472,6 +477,231 @@ function primeFactors(n) {
   return `Prime factors of ${n}: ${pretty}`;
 }
 
+function splitGroups(text) {
+  return String(text || "")
+    .split("|")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function groupNumbers(group) {
+  return (String(group || "").match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+}
+
+function groupItems(group) {
+  return String(group || "")
+    .split(/[\n,;]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function round1(n) {
+  return Math.round(n * 10) / 10;
+}
+
+function round2(n) {
+  return Math.round(n * 100) / 100;
+}
+
+function pricingResult(text) {
+  const nums = groupNumbers(splitGroups(text).join(", "));
+  if (nums.length < 3) return { ok: false, error: "Format: cost | demand (0-100) | competitor price, e.g. 10 | 80 | 12" };
+  const [cost, demandRaw, competitor] = nums;
+  if (cost < 0 || competitor < 0) return { ok: false, error: "Cost and competitor price must be non-negative" };
+  const demand = Math.max(0, Math.min(100, demandRaw));
+  const price = round2(Math.max(0, cost + (competitor - cost) * 0.5 + cost * ((demand - 50) / 500)));
+  return { ok: true, label: `Suggested price: $${price.toFixed(2)} (cost $${cost}, competitor $${competitor}, demand ${round1(demand)}/100)`, listLabel: "Best price" };
+}
+
+function recommendationResult(text) {
+  const groups = splitGroups(text);
+  if (groups.length < 2) return { ok: false, error: "Format: target items | past basket | past basket ..." };
+  const target = groupItems(groups[0]);
+  if (!target.length) return { ok: false, error: "Enter at least one target item before the first |" };
+  const targetSet = new Set(target.map((item) => item.toLowerCase()));
+  const baskets = groups.slice(1).map(groupItems).filter((basket) => basket.length);
+  if (!baskets.length) return { ok: false, error: "Add at least one past basket after the target items" };
+
+  const scores = new Map();
+  baskets.forEach((basket) => {
+    if (!basket.some((item) => targetSet.has(item.toLowerCase()))) return;
+    basket.forEach((item) => {
+      const key = item.toLowerCase();
+      if (targetSet.has(key)) return;
+      const entry = scores.get(key) || { name: item, count: 0 };
+      entry.count += 1;
+      scores.set(key, entry);
+    });
+  });
+
+  const ranked = [...scores.values()]
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .slice(0, 5);
+  if (!ranked.length) return { ok: true, label: "No add-on items appeared with the target basket yet.", listLabel: "Recommended next items" };
+  return {
+    ok: true,
+    label: `From ${baskets.length} past basket(s), strongest co-purchase signals first.`,
+    listLabel: "Recommended next items",
+    items: ranked.map((entry) => `${entry.name} (${entry.count})`),
+    kind: "names",
+  };
+}
+
+function parseWeightedEdges(text) {
+  return String(text || "")
+    .split(/[\s,;]+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((token) => {
+      const m = token.match(/^([A-Za-z0-9]+)-([A-Za-z0-9]+)(?::(\d+(?:\.\d+)?))?(?::(\d+(?:\.\d+)?))?(?::(\d+(?:\.\d+)?))?$/);
+      if (!m) return null;
+      return {
+        from: m[1].toUpperCase(),
+        to: m[2].toUpperCase(),
+        distance: Number(m[3] || 0),
+        traffic: Number(m[4] || 0),
+        fuel: Number(m[5] || 0),
+      };
+    })
+    .filter(Boolean);
+}
+
+function routeEdgeCost(edge) {
+  return edge.distance + edge.traffic * 2 + edge.fuel * 3;
+}
+
+function findBestRoute(start, end, edges) {
+  const nodes = new Set();
+  edges.forEach((edge) => { nodes.add(edge.from); nodes.add(edge.to); });
+  if (!nodes.has(start) || !nodes.has(end)) return null;
+
+  const dist = {};
+  const prev = {};
+  const visited = new Set();
+  nodes.forEach((node) => { dist[node] = Infinity; });
+  dist[start] = 0;
+
+  while (true) {
+    let current = null;
+    nodes.forEach((node) => {
+      if (!visited.has(node) && (current === null || dist[node] < dist[current])) current = node;
+    });
+    if (current === null || dist[current] === Infinity || current === end) break;
+    visited.add(current);
+
+    edges.forEach((edge) => {
+      let neighbor = null;
+      if (edge.from === current) neighbor = edge.to;
+      else if (edge.to === current) neighbor = edge.from;
+      if (!neighbor || visited.has(neighbor)) return;
+      const next = dist[current] + routeEdgeCost(edge);
+      if (next < dist[neighbor]) {
+        dist[neighbor] = next;
+        prev[neighbor] = current;
+      }
+    });
+  }
+
+  if (!Number.isFinite(dist[end])) return null;
+  const path = [];
+  let node = end;
+  while (node) {
+    path.unshift(node);
+    if (node === start) break;
+    node = prev[node];
+  }
+  if (path[0] !== start) return null;
+
+  let distance = 0;
+  let traffic = 0;
+  let fuel = 0;
+  for (let i = 0; i < path.length - 1; i += 1) {
+    const candidates = edges
+      .filter((edge) => (edge.from === path[i] && edge.to === path[i + 1]) || (edge.to === path[i] && edge.from === path[i + 1]))
+      .sort((a, b) => routeEdgeCost(a) - routeEdgeCost(b));
+    if (!candidates.length) return null;
+    distance += candidates[0].distance;
+    traffic += candidates[0].traffic;
+    fuel += candidates[0].fuel;
+  }
+
+  return { path, cost: dist[end], distance, traffic, fuel };
+}
+
+function routingResult(text) {
+  const groups = splitGroups(text);
+  if (groups.length < 2) return { ok: false, error: "Format: start->end | A-B:distance:traffic:fuel | ..." };
+  const routeMatch = groups[0].match(/^([A-Za-z0-9]+)\s*(?:->|-)\s*([A-Za-z0-9]+)$/i);
+  if (!routeMatch) return { ok: false, error: "First part must be start->end, e.g. A->D" };
+  const edges = parseWeightedEdges(groups.slice(1).join(", "));
+  if (!edges.length) return { ok: false, error: "Add edges like A-B:10:2:3 (distance, traffic, fuel)" };
+
+  const start = routeMatch[1].toUpperCase();
+  const end = routeMatch[2].toUpperCase();
+  const route = findBestRoute(start, end, edges);
+  if (!route) return { ok: true, label: `No route found from ${start} to ${end}.`, listLabel: "Lowest-cost route" };
+  return {
+    ok: true,
+    label: `Cost ${round1(route.cost)} = distance ${round1(route.distance)} + traffic ${round1(route.traffic)} + fuel ${round1(route.fuel)}`,
+    listLabel: "Lowest-cost route",
+    items: route.path,
+    kind: "names",
+  };
+}
+
+function fraudResult(text) {
+  const groups = splitGroups(text);
+  const baseline = groupNumbers(groups[0])[0];
+  const amounts = groupNumbers(groups.slice(1).join(", "));
+  if (baseline === undefined || baseline <= 0) return { ok: false, error: "Format: positive baseline | transaction amounts, e.g. 50 | 48, 52, 400" };
+  if (!amounts.length) return { ok: false, error: "Add at least one transaction amount after the baseline" };
+
+  const flagged = amounts
+    .filter((amount) => amount >= baseline * 3)
+    .map((amount) => `$${round2(amount)} (${round1(amount / baseline)}x normal)`);
+  if (!flagged.length) return { ok: true, label: `No payments exceeded 3x the $${round2(baseline)} baseline across ${amounts.length} transaction(s).`, listLabel: "Fraud flags" };
+  return {
+    ok: true,
+    label: `${flagged.length} of ${amounts.length} transaction(s) were at least 3x the baseline.`,
+    listLabel: "Fraud flags",
+    items: flagged,
+    kind: "names",
+  };
+}
+
+function forecastingResult(text) {
+  const values = groupNumbers(splitGroups(text).join(", "));
+  if (values.length < 3) return { ok: false, error: "Enter at least 3 past sales values, e.g. 12, 15, 18, 22" };
+
+  const n = values.length;
+  const meanX = (n - 1) / 2;
+  const meanY = values.reduce((sum, value) => sum + value, 0) / n;
+  let numerator = 0;
+  let denominator = 0;
+  values.forEach((value, index) => {
+    numerator += (index - meanX) * (value - meanY);
+    denominator += (index - meanX) ** 2;
+  });
+  const slope = denominator === 0 ? 0 : numerator / denominator;
+  const predicted = round1(meanY + slope * n);
+  return {
+    ok: true,
+    label: `Next demand ≈ ${predicted} units (trend ${round1(slope)} per period from ${n} past periods).`,
+    listLabel: "Demand forecast",
+    items: [...values.map(round1), predicted],
+    kind: "numbers",
+  };
+}
+
+function businessResult(slug, text) {
+  if (slug === "pricing-algorithm") return pricingResult(text);
+  if (slug === "recommendation-algorithm") return recommendationResult(text);
+  if (slug === "routing-algorithm") return routingResult(text);
+  if (slug === "fraud-algorithm") return fraudResult(text);
+  if (slug === "forecasting-algorithm") return forecastingResult(text);
+  return { ok: false, error: "Unsupported business algorithm" };
+}
+
 export function computeResult(algorithm, mainText, secondaryText) {
   const slug = algorithm?.slug;
   const cat = CATEGORY[slug] || "sorting";
@@ -574,6 +804,8 @@ export function computeResult(algorithm, mainText, secondaryText) {
         }
         return { ok: false, error: "Unsupported math solver" };
       }
+      case "business":
+        return businessResult(slug, mainText);
       default:
         return { ok: false, error: "Unsupported algorithm" };
     }
@@ -618,6 +850,13 @@ export function engineGuidance(algorithm) {
       if (slug === "mod-pow-calculator") return { data: "base, exponent, mod", hint: "e.g. 2, 100, 1000000007" };
       if (slug === "prime-factorization") return { data: "A positive integer", hint: "e.g. 360" };
       return { data: "Math input", hint: "Enter values" };
+    case "business":
+      if (slug === "pricing-algorithm") return { data: "cost | demand (0-100) | competitor price", hint: "e.g. 10 | 80 | 12" };
+      if (slug === "recommendation-algorithm") return { data: "target items | past basket | past basket ...", hint: "e.g. bread,milk | bread,milk,eggs | bread,eggs | milk,eggs" };
+      if (slug === "routing-algorithm") return { data: "start->end | edges as A-B:distance:traffic:fuel", hint: "e.g. A->D | A-B:10:2:3 | B-D:8:1:2 | A-C:6:4:1 | C-D:7:1:2" };
+      if (slug === "fraud-algorithm") return { data: "normal baseline | transaction amounts", hint: "e.g. 50 | 48, 52, 400, 55" };
+      if (slug === "forecasting-algorithm") return { data: "past sales values", hint: "e.g. 12, 15, 18, 22" };
+      return { data: "Business data", hint: "Enter your values" };
     default:
       return { data: "Input data", hint: "Enter your values" };
   }

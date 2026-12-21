@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Play, Pause, RotateCcw, SkipForward, Gauge, Video, ChevronDown, Lightbulb } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ALGO_DEFAULTS } from "@/data/algoDefaults";
@@ -30,6 +30,8 @@ const CATEGORY_MAP = {
   "n-queens":"backtracking","fisher-yates-shuffle":"shuffling",
   "activity-selection":"greedy","huffman-coding":"greedy","fractional-knapsack":"greedy",
   "merge-sort-dnc":"sorting",
+  "pricing-algorithm":"business","recommendation-algorithm":"business",
+  "routing-algorithm":"business","fraud-algorithm":"business","forecasting-algorithm":"business",
 };
 
 const GRAPHS = {
@@ -153,6 +155,7 @@ export default function AlgorithmVisualizer({ algorithm, title }) {
   const [speed, setSpeed] = useState(1);
   const [activeSteps, setActiveSteps] = useState([]);
   const [searchTarget, setSearchTarget] = useState(defaults.target || "");
+  const [targetIndex, setTargetIndex] = useState(0);
   const [targetOpen, setTargetOpen] = useState(false);
   const targetRef = useRef(null);
   const timerRef = useRef(null);
@@ -175,7 +178,9 @@ export default function AlgorithmVisualizer({ algorithm, title }) {
   }, [isPlaying, currentStep, activeSteps.length, delay]);
 
   useEffect(() => {
-    if (isPlaying && currentStep >= activeSteps.length - 1) setIsPlaying(false);
+    if (!isPlaying || currentStep < activeSteps.length - 1) return;
+    const id = setTimeout(() => setIsPlaying(false), 0);
+    return () => clearTimeout(id);
   }, [currentStep, activeSteps.length, isPlaying]);
 
   const run = (arr, target) => {
@@ -194,7 +199,7 @@ export default function AlgorithmVisualizer({ algorithm, title }) {
 
   const handleSuggest = () => {
     const arr = defaults.data;
-    const target = isSearching ? (defaults.target || arr[Math.floor(Math.random() * arr.length)]) : searchTarget;
+    const target = isSearching ? (defaults.target || arr[0]) : searchTarget;
     if (isSearching) setSearchTarget(target);
     run(arr, target);
   };
@@ -205,13 +210,16 @@ export default function AlgorithmVisualizer({ algorithm, title }) {
   };
 
   const handleTargetSelect = (val) => { setSearchTarget(val); setTargetOpen(false); run(currentArray, val); };
-  const handleTargetRandom = () => { const t = currentArray[Math.floor(Math.random() * currentArray.length)]; setSearchTarget(t); setTargetOpen(false); run(currentArray, t); };
+  const handleTargetRandom = () => {
+    const t = currentArray[targetIndex % currentArray.length];
+    setTargetIndex((i) => i + 1);
+    setSearchTarget(t);
+    setTargetOpen(false);
+    run(currentArray, t);
+  };
 
   const step = activeSteps[currentStep];
-  const uniqueTargets = useMemo(() => {
-    const seen = new Set();
-    return currentArray.filter((v) => { const k = String(v); if (seen.has(k)) return false; seen.add(k); return true; });
-  }, [currentArray]);
+  const uniqueTargets = currentArray.filter((v, i, arr) => arr.findIndex((x) => String(x) === String(v)) === i);
 
   const mainView = isGraph ? (
     <div className="flex items-center justify-center p-4 min-h-[280px]">
@@ -291,7 +299,7 @@ export default function AlgorithmVisualizer({ algorithm, title }) {
             <AnimatePresence>
               {targetOpen && (
                 <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} className="absolute top-full left-0 mt-1 w-44 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 py-1 z-50">
-                  <button onClick={handleTargetRandom} className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-kitahub-gold hover:bg-gray-50 dark:hover:bg-gray-700"><Lightbulb className="w-3 h-3" />Random</button>
+                  <button onClick={handleTargetRandom} className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-kitahub-gold hover:bg-gray-50 dark:hover:bg-gray-700"><Lightbulb className="w-3 h-3" />Next target</button>
                   <div className="border-t border-gray-100 dark:border-gray-700 my-1" />
                   {uniqueTargets.map((t) => (
                     <button key={String(t)} onClick={() => handleTargetSelect(t)} className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs transition-colors ${String(searchTarget) === String(t) ? "bg-kitahub-purple/10 text-kitahub-purple font-semibold" : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"}`}>

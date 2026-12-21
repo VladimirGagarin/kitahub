@@ -1149,6 +1149,242 @@ END PROCEDURE`,
         {category:"logic",scenario:"Prime factorization of a prime number p is...",options:[{label:"A",text:"p itself"},{label:"B",text:"1 and p and 2"},{label:"C",text:"No factors"},{label:"D",text:"0"}],correctLabel:"A",explanation:"A prime has no smaller prime divisors.",vizData:[13],vizSteps:[{data:[13],sorted:[0],description:"Prime"}]}
       ]
     }
+  },
+  {
+    slug: "pricing-algorithm",
+    name: "Pricing Algorithm",
+    category: "business",
+    source: "generated",
+    description: "Balances demand, competitor prices, and unit costs to suggest a practical selling price.",
+    timeComplexity: "O(1)",
+    spaceComplexity: "O(1)",
+    difficulty: "medium",
+    tags: ["business", "pricing", "revenue", "optimization"],
+    price: 24,
+    generatedBy: "Kitahub AI",
+    generationDate: "2026-12-21",
+    code: {
+      pseudocode: `PROCEDURE SuggestPrice(cost, demand, competitor)
+  demandAdjustment = cost * (demand - 50) / 500
+  price = cost + (competitor - cost) / 2 + demandAdjustment
+  RETURN ROUND(price, 2)
+END PROCEDURE`,
+      javascript: `function suggestPrice(cost, demand, competitor) { return Math.round((cost + (competitor - cost) / 2 + cost * (demand - 50) / 500) * 100) / 100; }`,
+      python: `def suggest_price(cost, demand, competitor):\n    return round(cost + (competitor - cost) / 2 + cost * (demand - 50) / 500, 2)`,
+      cpp: `double suggestPrice(double cost, double demand, double competitor) { return round((cost + (competitor - cost) / 2 + cost * (demand - 50) / 500) * 100) / 100; }`,
+      java: `static double suggestPrice(double cost, double demand, double competitor) { return Math.round((cost + (competitor - cost) / 2 + cost * (demand - 50) / 500) * 100) / 100.0; }`
+    },
+    steps: [
+      { data: [10, 80, 12], highlighted: [0], description: "Read cost, demand, competitor" },
+      { data: [10, 1, 0.6], highlighted: [1], description: "Blend cost and demand" },
+      { data: [11.6], sorted: [0], description: "Suggested price" }
+    ],
+    content: {
+      whatItSolves: "Sets a data-informed price without ignoring margin, customer demand, or the market.",
+      inputOutput: [
+        { input: "10 | 80 | 12", output: "$11.60" },
+        { input: "20 | 30 | 18", output: "$18.20" }
+      ],
+      howItWorks: "Start from a cost/competitor midpoint, then nudge upward when demand is high and downward when demand is weak.",
+      puzzles: [
+        { category: "reality", scenario: "A product has strong demand and low stock. What usually happens to the best price?", options: [{ label: "A", text: "It can rise" }, { label: "B", text: "It must stay fixed" }, { label: "C", text: "It is always zero" }, { label: "D", text: "Only cost matters" }], correctLabel: "A", explanation: "Higher willingness to pay allows a higher price while stock is scarce.", vizData: [10, 80, 12], vizSteps: [{ data: [10, 80, 12], highlighted: [1], description: "High demand signal" }] },
+        { category: "math", scenario: "Cost is 10, competitor is 12, and demand is 80. What is the suggested price?", options: [{ label: "A", text: "$11.60" }, { label: "B", text: "$10.00" }, { label: "C", text: "$12.00" }, { label: "D", text: "$20.00" }], correctLabel: "A", explanation: "10 + (12 - 10) / 2 + 10 * (80 - 50) / 500 = 11.6.", vizData: [10, 80, 12], vizSteps: [{ data: [11.6], sorted: [0], description: "Computed price" }] },
+        { category: "logic", scenario: "Why include competitor price at all?", options: [{ label: "A", text: "It anchors the price to the market"}, { label: "B", text: "It replaces cost" }, { label: "C", text: "It removes demand" }, { label: "D", text: "It is decorative" }], correctLabel: "A", explanation: "Competitor price keeps the recommendation realistic for buyers.", vizData: [12, 11.6], vizSteps: [{ data: [12, 11.6], highlighted: [0], description: "Market anchor" }] }
+      ]
+    }
+  },
+  {
+    slug: "recommendation-algorithm",
+    name: "Recommendation Algorithm",
+    category: "business",
+    source: "generated",
+    description: "Studies what customers bought together and suggests the next likely item.",
+    timeComplexity: "O(T * B * I)",
+    spaceComplexity: "O(I)",
+    difficulty: "medium",
+    tags: ["business", "recommendation", "co-purchase", "retail"],
+    price: 28,
+    generatedBy: "Kitahub AI",
+    generationDate: "2026-12-21",
+    code: {
+      pseudocode: `PROCEDURE Recommend(targetBasket, pastBaskets)
+  scores = EMPTY MAP
+  FOR EACH basket IN pastBaskets DO
+    IF basket shares no item with targetBasket THEN CONTINUE
+    FOR EACH item IN basket DO
+      IF item IN targetBasket THEN CONTINUE
+      scores[item] = scores[item] + 1
+    END FOR
+  END FOR
+  RETURN TOP 5 scores
+END PROCEDURE`,
+      javascript: `function recommend(target, baskets) { const targetSet = new Set(target.map(s => s.toLowerCase())); const scores = new Map(); for (const basket of baskets) { if (!basket.some(s => targetSet.has(s.toLowerCase()))) continue; for (const item of basket) { const key = item.toLowerCase(); if (targetSet.has(key)) continue; scores.set(key, (scores.get(key) || 0) + 1); } } return [...scores].sort((a, b) => b[1] - a[1]).slice(0, 5); }`,
+      python: `def recommend(target, baskets):\n    target_set = {x.lower() for x in target}\n    scores = {}\n    for basket in baskets:\n        if not any(x.lower() in target_set for x in basket):\n            continue\n        for item in basket:\n            key = item.lower()\n            if key not in target_set:\n                scores[key] = scores.get(key, 0) + 1\n    return sorted(scores.items(), key=lambda kv: kv[1], reverse=True)[:5]`,
+      cpp: `vector<pair<string,int>> recommend(vector<string> target, vector<vector<string>> baskets) { map<string,int> scores; set<string> t; for (auto &s : target) t.insert(lower(s)); for (auto &b : baskets) { bool hit = false; for (auto &s : b) if (t.count(lower(s))) hit = true; if (!hit) continue; for (auto &s : b) if (!t.count(lower(s))) scores[lower(s)]++; } return topFive(scores); }`,
+      java: `static List<Map.Entry<String,Integer>> recommend(List<String> target, List<List<String>> baskets) { Set<String> t = target.stream().map(String::toLowerCase).collect(Collectors.toSet()); Map<String,Integer> scores = new HashMap<>(); for (List<String> basket : baskets) { if (basket.stream().noneMatch(s -> t.contains(s.toLowerCase()))) continue; for (String item : basket) { String key = item.toLowerCase(); if (!t.contains(key)) scores.put(key, scores.getOrDefault(key, 0) + 1); } } return topFive(scores); }`
+    },
+    steps: [
+      { data: ["bread", "milk"], highlighted: [0, 1], description: "Target basket" },
+      { data: ["eggs", "butter"], highlighted: [0], description: "Count co-purchases" },
+      { data: ["eggs", "butter"], sorted: [0, 1], description: "Rank suggestions" }
+    ],
+    content: {
+      whatItSolves: "Turns past baskets into simple, explainable next-item suggestions for a store or checkout.",
+      inputOutput: [
+        { input: "bread,milk | bread,milk,eggs | bread,eggs | milk,eggs | milk,butter", output: "eggs (3), butter (1)" },
+        { input: "coffee | coffee,tea | tea,cookies | coffee,cookies", output: "tea (2), cookies (2)" }
+      ],
+      howItWorks: "Only baskets that contain one of the target items are considered. Items outside the target basket are scored by how often they appear.",
+      puzzles: [
+        { category: "reality", scenario: "Customers who buy bread often buy eggs. What should the store show next?", options: [{ label: "A", text: "A relevant add-on" }, { label: "B", text: "A random item" }, { label: "C", text: "Nothing" }, { label: "D", text: "Only expensive items" }], correctLabel: "A", explanation: "Co-purchase patterns make suggestions useful.", vizData: ["bread", "eggs"], vizSteps: [{ data: ["eggs"], sorted: [0], description: "Suggested add-on" }] },
+        { category: "math", scenario: "Eggs appear with the target in 3 baskets and butter in 1. Which ranks first?", options: [{ label: "A", text: "Eggs" }, { label: "B", text: "Butter" }, { label: "C", text: "Tie" }, { label: "D", text: "Neither" }], correctLabel: "A", explanation: "Higher co-purchase count wins.", vizData: [3, 1], vizSteps: [{ data: [3, 1], sorted: [0, 1], description: "Ranked counts" }] },
+        { category: "logic", scenario: "Why exclude items already in the target basket?", options: [{ label: "A", text: "They are already selected" }, { label: "B", text: "They are too cheap" }, { label: "C", text: "They are always fraudulent" }, { label: "D", text: "No reason" }], correctLabel: "A", explanation: "Recommendations should add something new.", vizData: ["bread", "milk", "eggs"], vizSteps: [{ data: ["eggs"], highlighted: [0], description: "New item only" }] }
+      ]
+    }
+  },
+  {
+    slug: "routing-algorithm",
+    name: "Routing Algorithm",
+    category: "business",
+    source: "generated",
+    description: "Finds the lowest-cost delivery route by combining distance, traffic, and fuel penalties.",
+    timeComplexity: "O(E log V)",
+    spaceComplexity: "O(V + E)",
+    difficulty: "hard",
+    tags: ["business", "routing", "logistics", "graph"],
+    price: 30,
+    generatedBy: "Kitahub AI",
+    generationDate: "2026-12-21",
+    code: {
+      pseudocode: `PROCEDURE BestRoute(start, end, edges)
+  dist = EMPTY MAP; dist[start] = 0
+  queue = MIN HEAP(start, 0)
+  WHILE queue not empty DO
+    current = queue.dequeueMin()
+    FOR EACH edge FROM current TO neighbor DO
+      cost = distance + traffic * 2 + fuel * 3
+      IF dist[current] + cost < dist[neighbor] THEN
+        dist[neighbor] = dist[current] + cost
+        queue.enqueue(neighbor, dist[neighbor])
+      END IF
+    END FOR
+  END WHILE
+  RETURN RECONSTRUCT(end)
+END PROCEDURE`,
+      javascript: `function bestRoute(start, end, edges) { const cost = e => e.distance + e.traffic * 2 + e.fuel * 3; const dist = { [start]: 0 }; const prev = {}; const queue = [[start, 0]]; while (queue.length) { queue.sort((a, b) => a[1] - b[1]); const [u] = queue.shift(); for (const e of edges) { const v = e.from === u ? e.to : e.to === u ? e.from : null; if (!v) continue; const next = dist[u] + cost(e); if (next < (dist[v] ?? Infinity)) { dist[v] = next; prev[v] = u; queue.push([v, next]); } } } return dist[end]; }`,
+      python: `def best_route(start, end, edges):\n    cost = lambda e: e["distance"] + e["traffic"] * 2 + e["fuel"] * 3\n    dist = {start: 0}\n    prev = {}\n    queue = [(start, 0)]\n    while queue:\n        queue.sort(key=lambda x: x[1])\n        u, _ = queue.pop(0)\n        for e in edges:\n            v = e["to"] if e["from"] == u else e["from"] if e["to"] == u else None\n            if v is None:\n                continue\n            nxt = dist[u] + cost(e)\n            if nxt < dist.get(v, float("inf")):\n                dist[v], prev[v] = nxt, u\n                queue.append((v, nxt))\n    return dist.get(end)`,
+      cpp: `double bestRoute(string start, string end, vector<Edge> edges) { map<string,double> dist{{start,0}}; priority_queue<pair<double,string>, vector<>, greater<>> pq; pq.push({0,start}); while (!pq.empty()) { auto [d,u] = pq.top(); pq.pop(); if (d > dist[u]) continue; for (auto &e : edges) { string v = e.from == u ? e.to : e.to == u ? e.from : ""; if (v.empty()) continue; double nd = d + e.distance + e.traffic * 2 + e.fuel * 3; if (nd < dist[v]) { dist[v] = nd; pq.push({nd,v}); } } } return dist[end]; }`,
+      java: `static double bestRoute(String start, String end, List<Edge> edges) { Map<String,Double> dist = new HashMap<>(); dist.put(start, 0.0); PriorityQueue<Node> pq = new PriorityQueue<>(); pq.add(new Node(start, 0.0)); while (!pq.isEmpty()) { Node n = pq.poll(); if (n.cost > dist.get(n.name)) continue; for (Edge e : edges) { String v = e.from.equals(n.name) ? e.to : e.to.equals(n.name) ? e.from : null; if (v == null) continue; double next = n.cost + e.distance + e.traffic * 2 + e.fuel * 3; if (next < dist.getOrDefault(v, Double.MAX_VALUE)) { dist.put(v, next); pq.add(new Node(v, next)); } } } return dist.get(end); }`
+    },
+    steps: [
+      { data: ["A", "C", "D"], highlighted: [0], description: "Start at A" },
+      { data: ["A", "C", "D"], highlighted: [1], description: "Pick lower-cost leg A to C" },
+      { data: ["A", "C", "D"], sorted: [0, 1, 2], description: "Route cost 32" }
+    ],
+    content: {
+      whatItSolves: "Chooses a delivery path when the cheapest-looking road is not actually the cheapest after traffic and fuel.",
+      inputOutput: [
+        { input: "A->D | A-B:10:2:3 | B-D:8:1:2 | A-C:6:4:1 | C-D:7:1:2", output: "A -> C -> D (cost 32)" },
+        { input: "S->T | S-A:5:0:1 | A-T:5:0:1 | S-T:20:0:0", output: "S -> A -> T (cost 16)" }
+      ],
+      howItWorks: "Each edge gets a cost of distance + traffic * 2 + fuel * 3. Dijkstra then expands the lowest accumulated cost first.",
+      puzzles: [
+        { category: "reality", scenario: "A shorter road has heavy traffic. What should a routing algorithm consider?", options: [{ label: "A", text: "Traffic and fuel too" }, { label: "B", text: "Only distance" }, { label: "C", text: "Only the color of the road" }, { label: "D", text: "Nothing else" }], correctLabel: "A", explanation: "Real cost includes more than distance.", vizData: [10, 6], vizSteps: [{ data: [10, 6], highlighted: [0], description: "Traffic penalty" }] },
+        { category: "math", scenario: "Edge A-B has distance 10, traffic 2, fuel 3. What is its cost?", options: [{ label: "A", text: "23" }, { label: "B", text: "15" }, { label: "C", text: "18" }, { label: "D", text: "10" }], correctLabel: "A", explanation: "10 + 2 * 2 + 3 * 3 = 23.", vizData: [10, 2, 3], vizSteps: [{ data: [23], sorted: [0], description: "Weighted edge cost" }] },
+        { category: "logic", scenario: "Why use Dijkstra instead of picking the first edge?", options: [{ label: "A", text: "It finds the global lowest cost" }, { label: "B", text: "It is always slower" }, { label: "C", text: "It ignores maps" }, { label: "D", text: "It only works with two nodes" }], correctLabel: "A", explanation: "Dijkstra compares accumulated costs across the whole graph.", vizData: [39, 32], vizSteps: [{ data: [32], sorted: [0], description: "Best total" }] }
+      ]
+    }
+  },
+  {
+    slug: "fraud-algorithm",
+    name: "Fraud Algorithm",
+    category: "business",
+    source: "generated",
+    description: "Flags unusual transaction amounts by comparing them with a normal customer baseline.",
+    timeComplexity: "O(N)",
+    spaceComplexity: "O(N)",
+    difficulty: "medium",
+    tags: ["business", "fraud", "payments", "risk"],
+    price: 26,
+    generatedBy: "Kitahub AI",
+    generationDate: "2026-12-21",
+    code: {
+      pseudocode: `PROCEDURE FlagFraud(baseline, transactions)
+  flags = EMPTY LIST
+  FOR EACH amount IN transactions DO
+    IF amount >= baseline * 3 THEN
+      APPEND amount TO flags
+    END IF
+  END FOR
+  RETURN flags
+END PROCEDURE`,
+      javascript: `function flagFraud(baseline, transactions) { return transactions.filter(amount => amount >= baseline * 3); }`,
+      python: `def flag_fraud(baseline, transactions):\n    return [amount for amount in transactions if amount >= baseline * 3]`,
+      cpp: `vector<double> flagFraud(double baseline, vector<double> transactions) { vector<double> flags; for (double amount : transactions) if (amount >= baseline * 3) flags.push_back(amount); return flags; }`,
+      java: `static List<Double> flagFraud(double baseline, List<Double> transactions) { return transactions.stream().filter(amount -> amount >= baseline * 3).collect(Collectors.toList()); }`
+    },
+    steps: [
+      { data: [50], highlighted: [0], description: "Normal baseline" },
+      { data: [48, 52, 400, 55], highlighted: [2], description: "Compare each payment" },
+      { data: [400], sorted: [0], description: "Flag 8x payment" }
+    ],
+    content: {
+      whatItSolves: "Gives a fast first-pass risk signal when payment amounts jump far above a known normal level.",
+      inputOutput: [
+        { input: "50 | 48, 52, 400, 55", output: "$400 (8x normal)" },
+        { input: "120 | 110, 125, 118", output: "No flags" }
+      ],
+      howItWorks: "Any transaction at least three times the baseline is flagged for review. Real systems add location, device, and velocity checks too.",
+      puzzles: [
+        { category: "reality", scenario: "A card usually spends 50 per day and suddenly spends 400. What should happen?", options: [{ label: "A", text: "Flag for review" }, { label: "B", text: "Approve silently" }, { label: "C", text: "Delete the record" }, { label: "D", text: "Ignore amounts" }], correctLabel: "A", explanation: "A large jump is a useful risk signal.", vizData: [50, 400], vizSteps: [{ data: [400], highlighted: [0], description: "Unusual amount" }] },
+        { category: "math", scenario: "With baseline 50, which amount is exactly 3x normal?", options: [{ label: "A", text: "150" }, { label: "B", text: "100" }, { label: "C", text: "149" }, { label: "D", text: "50" }], correctLabel: "A", explanation: "50 * 3 = 150, and the rule flags 3x or more.", vizData: [50, 150], vizSteps: [{ data: [150], sorted: [0], description: "Threshold reached" }] },
+        { category: "logic", scenario: "Why is this only a first-pass check?", options: [{ label: "A", text: "Legitimate large purchases also happen" }, { label: "B", text: "It is always wrong" }, { label: "C", text: "It needs no data" }, { label: "D", text: "It never flags anything" }], correctLabel: "A", explanation: "Human review or more signals reduce false positives.", vizData: [150, 160], vizSteps: [{ data: [150, 160], highlighted: [0], description: "Review needed" }] }
+      ]
+    }
+  },
+  {
+    slug: "forecasting-algorithm",
+    name: "Forecasting Algorithm",
+    category: "business",
+    source: "generated",
+    description: "Uses past sales to estimate the next period's demand with a simple linear trend.",
+    timeComplexity: "O(N)",
+    spaceComplexity: "O(1)",
+    difficulty: "medium",
+    tags: ["business", "forecasting", "demand", "sales"],
+    price: 22,
+    generatedBy: "Kitahub AI",
+    generationDate: "2026-12-21",
+    code: {
+      pseudocode: `PROCEDURE Forecast(values)
+  meanX = (n - 1) / 2
+  meanY = AVERAGE(values)
+  slope = SUM((i - meanX) * (values[i] - meanY)) / SUM((i - meanX)^2)
+  RETURN meanY + slope * n
+END PROCEDURE`,
+      javascript: `function forecast(values) { const n = values.length; const meanX = (n - 1) / 2; const meanY = values.reduce((a, b) => a + b, 0) / n; let num = 0, den = 0; values.forEach((v, i) => { num += (i - meanX) * (v - meanY); den += (i - meanX) ** 2; }); return den === 0 ? meanY : meanY + (num / den) * n; }`,
+      python: `def forecast(values):\n    n = len(values)\n    mean_x = (n - 1) / 2\n    mean_y = sum(values) / n\n    num = sum((i - mean_x) * (v - mean_y) for i, v in enumerate(values))\n    den = sum((i - mean_x) ** 2 for i in range(n))\n    return mean_y if den == 0 else mean_y + (num / den) * n`,
+      cpp: `double forecast(vector<double> v) { int n = v.size(); double mx = (n - 1) / 2.0, my = accumulate(v.begin(), v.end(), 0.0) / n, num = 0, den = 0; for (int i = 0; i < n; i++) { num += (i - mx) * (v[i] - my); den += (i - mx) * (i - mx); } return den == 0 ? my : my + (num / den) * n; }`,
+      java: `static double forecast(double[] v) { int n = v.length; double mx = (n - 1) / 2.0, my = Arrays.stream(v).average().orElse(0), num = 0, den = 0; for (int i = 0; i < n; i++) { num += (i - mx) * (v[i] - my); den += (i - mx) * (i - mx); } return den == 0 ? my : my + (num / den) * n; }`
+    },
+    steps: [
+      { data: [12, 15, 18, 22], highlighted: [0, 1, 2, 3], description: "Read past sales" },
+      { data: [3.3], highlighted: [0], description: "Trend per period" },
+      { data: [12, 15, 18, 22, 30], sorted: [4], description: "Next demand 30" }
+    ],
+    content: {
+      whatItSolves: "Projects the next demand value so stock and staffing decisions are based on the data trend.",
+      inputOutput: [
+        { input: "12, 15, 18, 22", output: "30 units" },
+        { input: "100, 90, 80, 70", output: "50 units" }
+      ],
+      howItWorks: "Fits a straight line through past values by measuring the average change per period, then extends it one step forward.",
+      puzzles: [
+        { category: "reality", scenario: "Sales rise every month. What does forecasting help a manager decide?", options: [{ label: "A", text: "Stock and staffing" }, { label: "B", text: "Only office colors" }, { label: "C", text: "Nothing useful" }, { label: "D", text: "Only past data" }], correctLabel: "A", explanation: "Forecasts support planning for expected demand.", vizData: [12, 15, 18, 22], vizSteps: [{ data: [30], sorted: [0], description: "Planned demand" }] },
+        { category: "math", scenario: "Past sales 12, 15, 18, 22 have a trend of about 3.3 per period. What is the rough next value?", options: [{ label: "A", text: "30" }, { label: "B", text: "22" }, { label: "C", text: "25" }, { label: "D", text: "12" }], correctLabel: "A", explanation: "Extending the fitted line gives about 30.", vizData: [12, 15, 18, 22, 30], vizSteps: [{ data: [30], sorted: [0], description: "Forecast" }] },
+        { category: "logic", scenario: "Why need at least three past values?", options: [{ label: "A", text: "A trend needs more than one direction point" }, { label: "B", text: "Two is always perfect" }, { label: "C", text: "One is enough" }, { label: "D", text: "Numbers do not matter" }], correctLabel: "A", explanation: "More points make the slope meaningful.", vizData: [1, 2, 3], vizSteps: [{ data: [1, 2, 3], highlighted: [0, 1, 2], description: "Trend inputs" }] }
+      ]
+    }
   }
 ];
 

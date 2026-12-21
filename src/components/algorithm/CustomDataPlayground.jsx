@@ -43,6 +43,7 @@ function maxLengthFor(category) {
   if (category === "dp" || category === "backtracking") return 1;
   if (category === "maze") return 400;
   if (category === "math-solver") return 10;
+  if (category === "business") return 100;
   return 10;
 }
 

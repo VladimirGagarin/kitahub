@@ -58,6 +58,7 @@ export const categories = [
   { id: "math", name: "Math", description: "Mathematical and numeric algorithms", icon: "Calculator" },
   { id: "machine-learning", name: "Machine Learning", description: "Learning algorithms that improve from data", icon: "Brain" },
   { id: "nlp", name: "NLP", description: "Algorithms for processing natural language text", icon: "MessageSquare" },
+  { id: "business", name: "Business", description: "Algorithms for pricing, recommendations, routing, fraud, and forecasting", icon: "BriefcaseBusiness" },
 ];
 
 export const difficulties = {
