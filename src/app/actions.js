@@ -1,10 +1,12 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { generatedAlgorithms } from "@/data/algorithms/generated";
 import { knownAlgorithms } from "@/data/algorithms/known";
+import { isAdminEmail, normalizeCustomizationStatus } from "@/lib/admin";
 
 const CATALOG = [...generatedAlgorithms, ...knownAlgorithms];
 
@@ -21,6 +23,12 @@ async function requireUser() {
   const session = await auth();
   if (!session?.user?.id) return null;
   return session.user;
+}
+
+async function requireAdmin() {
+  const user = await requireUser();
+  if (!user || !isAdminEmail(user.email)) return null;
+  return user;
 }
 
 export async function resolvePurchase(meta) {
@@ -137,6 +145,102 @@ export async function updateRequestVisibility(id, visibility) {
   await prisma.algorithmRequest.update({ where: { id }, data: { visibility: value } });
   revalidatePath("/buy");
   return { ok: true };
+}
+
+export async function createCustomizationRequest(formData) {
+  const user = await requireUser();
+  if (!user) return { ok: false, error: "NOT_AUTHED" };
+
+  const slug = String(formData.get("algorithmSlug") || "").trim().slice(0, 160);
+  const message = String(formData.get("message") || "").trim().slice(0, 4000);
+  const budgetRaw = Number(String(formData.get("budget") || "").replace(/[^0-9.]/g, ""));
+  const budget = Number.isFinite(budgetRaw) && budgetRaw > 0 ? Math.round(budgetRaw) : null;
+
+  if (!slug || !message) return { ok: false, error: "INVALID" };
+
+  const algo = CATALOG.find((item) => item.slug === slug);
+  if (!algo) return { ok: false, error: "INVALID" };
+
+  const request = await prisma.customizationRequest.create({
+    data: {
+      requestId: `req_${randomUUID()}`,
+      userId: user.id,
+      algorithmSlug: algo.slug,
+      algorithmName: algo.name,
+      source: algo.source || "known",
+      message,
+      budget,
+      status: "pending",
+    },
+  });
+
+  revalidatePath("/buy");
+  revalidatePath("/buy/admin");
+  return { ok: true, request };
+}
+
+export async function getMyCustomizationRequests() {
+  const user = await requireUser();
+  if (!user) return { ok: false, error: "NOT_AUTHED" };
+
+  const requests = await prisma.customizationRequest.findMany({
+    where: { userId: user.id },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+    select: {
+      id: true,
+      requestId: true,
+      algorithmSlug: true,
+      algorithmName: true,
+      source: true,
+      message: true,
+      budget: true,
+      status: true,
+      adminNote: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+  return { ok: true, requests };
+}
+
+export async function getAdminCustomizationRequests() {
+  const admin = await requireAdmin();
+  if (!admin) return { ok: false, error: "NOT_AUTHORIZED" };
+
+  const requests = await prisma.customizationRequest.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 200,
+    include: {
+      user: {
+        select: { name: true, email: true, plan: true },
+      },
+    },
+  });
+
+  return { ok: true, requests };
+}
+
+export async function updateCustomizationRequestStatus(requestId, status) {
+  const admin = await requireAdmin();
+  if (!admin) return { ok: false, error: "NOT_AUTHORIZED" };
+  if (typeof requestId !== "string" || !requestId) return { ok: false, error: "INVALID" };
+
+  const nextStatus = normalizeCustomizationStatus(status);
+  if (!nextStatus) return { ok: false, error: "INVALID" };
+
+  const existing = await prisma.customizationRequest.findUnique({ where: { requestId } });
+  if (!existing) return { ok: false, error: "NOT_FOUND" };
+
+  const request = await prisma.customizationRequest.update({
+    where: { requestId },
+    data: { status: nextStatus },
+  });
+
+  revalidatePath("/buy");
+  revalidatePath("/buy/admin");
+  return { ok: true, request };
 }
 
 export async function recordView(slug) {

@@ -14,6 +14,7 @@ import PriceTag from "@/components/algorithm/PriceTag";
 import AuthOverlay from "@/components/ui/AuthOverlay";
 import ConfirmPurchase from "@/components/algorithm/ConfirmPurchase";
 import CustomDataPlayground from "@/components/algorithm/CustomDataPlayground";
+import CustomizationRequestForm from "@/components/algorithm/CustomizationRequestForm";
 import KitAHub from "@/components/ui/KitAHub";
 import { ArrowLeft, Calendar, User, Sparkles, Lock, ShoppingCart, ChevronRight, Puzzle, FlaskConical } from "lucide-react";
 import Link from "next/link";
@@ -392,6 +393,19 @@ export default function AlgorithmDetail({ algorithm }) {
               </div>
             </motion.section>
           )}
+
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.5 }}
+          >
+            <CustomizationRequestForm
+              algorithm={algorithm}
+              user={user}
+              onRequireSignIn={() => setShowAuth(true)}
+            />
+          </motion.section>
 
           {/* SECTION 5: Test With Your Own Data */}
           <motion.section

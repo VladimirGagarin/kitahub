@@ -31,6 +31,7 @@ model User {
   sessions  Session[]
   purchases Purchase[]
   requests  AlgorithmRequest[]
+  customizations CustomizationRequest[]
 
   @@map("users")
 }
@@ -67,6 +68,28 @@ model AlgorithmRequest {
 
   @@index([userId])
   @@map("algorithm_requests")
+}
+
+model CustomizationRequest {
+  id            String   @id @default(cuid())
+  requestId     String   @unique
+  userId        String
+  algorithmSlug String
+  algorithmName String
+  source        String   @default("known")
+  message       String
+  budget        Int?
+  status        String   @default("pending")
+  adminNote     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([algorithmSlug])
+  @@map("customization_requests")
 }
 
 model AlgorithmStat {

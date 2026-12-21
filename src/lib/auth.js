@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
+import { isAdminEmail } from "@/lib/admin";
 import { authConfig } from "./auth.config";
 
 function parseStoredArray(value) {
@@ -39,6 +40,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.picture = dbUser.image ?? token.picture;
         }
       }
+      token.isAdmin = isAdminEmail(token.email);
       return token;
     },
     async session({ session, token }) {
@@ -48,6 +50,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.purchased = parseStoredArray(token.purchased);
         session.user.prefTheme = token.prefTheme || "system";
         session.user.prefLanguage = token.prefLanguage || "pseudocode";
+        session.user.isAdmin = Boolean(token.isAdmin);
       }
       return session;
     },

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, LayoutDashboard, ShoppingCart, Settings, LogOut, Menu, X } from "lucide-react";
+import { Home, LayoutDashboard, ShoppingCart, Settings, LogOut, Menu, X, ShieldCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSession, signOut } from "next-auth/react";
 import KitAHub from "@/components/ui/KitAHub";
@@ -30,6 +30,13 @@ export default function DashboardLayout({ children }) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const user = session?.user;
+  const isAdmin = Boolean(user?.isAdmin);
+  const navItems = isAdmin
+    ? [...NAV_ITEMS, { href: "/buy/admin", label: "Requests", icon: ShieldCheck }]
+    : NAV_ITEMS;
+  const bottomItems = isAdmin
+    ? [...BOTTOM_ITEMS.slice(0, -1), { href: "/buy/admin", label: "Requests", icon: ShieldCheck }, BOTTOM_ITEMS[BOTTOM_ITEMS.length - 1]]
+    : BOTTOM_ITEMS;
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -42,7 +49,7 @@ export default function DashboardLayout({ children }) {
         </div>
 
         <nav className="flex-1 p-3 space-y-1">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
             return (
               <Link
@@ -118,7 +125,7 @@ export default function DashboardLayout({ children }) {
             exit={{ opacity: 0, y: -10 }}
             className="lg:hidden fixed top-14 left-0 right-0 z-40 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 p-4 shadow-xl"
           >
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active = pathname === item.href;
               return (
                 <Link
@@ -156,7 +163,7 @@ export default function DashboardLayout({ children }) {
 
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800">
         <div className="flex items-center justify-around py-2">
-          {BOTTOM_ITEMS.map((item) => {
+          {bottomItems.map((item) => {
             const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
             return (
               <Link
