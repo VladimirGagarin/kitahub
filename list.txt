@@ -3,7 +3,7 @@ Project: Shelflab / KitAHub
 Total planned: 70
 Batch size: 10
 Batches: 7
-Current published: 10/70 (batch 1 added, not pushed)
+Current published: 20/70 (batch 1 committed, batch 2 added; not deployed)
 
 STATUS KEY
 NOT_PUBLISHED = planned only
@@ -60,16 +60,16 @@ ID   | SLUG                          | SOURCE    | PAGE ROUTE                   
 
 BATCH 2 - INSTANCE-BASED + DECISION TREE - 10
 ID   | SLUG                          | SOURCE    | PAGE ROUTE                                        | STATUS
-011  | k-nearest-neighbors-classification | KNOWN | /algorithms/known/k-nearest-neighbors-classification | NOT_PUBLISHED
-012  | k-nearest-neighbors-regression | KNOWN     | /algorithms/known/k-nearest-neighbors-regression  | NOT_PUBLISHED
-013  | learning-vector-quantization  | KNOWN     | /algorithms/known/learning-vector-quantization    | NOT_PUBLISHED
-014  | locally-weighted-regression   | KNOWN     | /algorithms/known/locally-weighted-regression     | NOT_PUBLISHED
-015  | nearest-centroid-classifier   | KNOWN     | /algorithms/known/nearest-centroid-classifier     | NOT_PUBLISHED
-016  | case-based-reasoning          | KNOWN     | /algorithms/known/case-based-reasoning            | NOT_PUBLISHED
-017  | radius-neighbors-classifier   | KNOWN     | /algorithms/known/radius-neighbors-classifier     | NOT_PUBLISHED
-018  | id3-decision-tree             | KNOWN     | /algorithms/known/id3-decision-tree               | NOT_PUBLISHED
-019  | c45-decision-tree             | KNOWN     | /algorithms/known/c45-decision-tree               | NOT_PUBLISHED
-020  | cart-decision-tree            | KNOWN     | /algorithms/known/cart-decision-tree              | NOT_PUBLISHED
+011  | k-nearest-neighbors-classification | KNOWN | /algorithms/known/k-nearest-neighbors-classification | ADDED
+012  | k-nearest-neighbors-regression | KNOWN     | /algorithms/known/k-nearest-neighbors-regression  | ADDED
+013  | learning-vector-quantization  | KNOWN     | /algorithms/known/learning-vector-quantization    | ADDED
+014  | locally-weighted-regression   | KNOWN     | /algorithms/known/locally-weighted-regression     | ADDED
+015  | nearest-centroid-classifier   | KNOWN     | /algorithms/known/nearest-centroid-classifier     | ADDED
+016  | case-based-reasoning          | KNOWN     | /algorithms/known/case-based-reasoning            | ADDED
+017  | radius-neighbors-classifier   | KNOWN     | /algorithms/known/radius-neighbors-classifier     | ADDED
+018  | id3-decision-tree             | KNOWN     | /algorithms/known/id3-decision-tree               | ADDED
+019  | c45-decision-tree             | KNOWN     | /algorithms/known/c45-decision-tree               | ADDED
+020  | cart-decision-tree            | KNOWN     | /algorithms/known/cart-decision-tree              | ADDED
 
 BATCH 3 - DECISION TREE + CLUSTERING - 10
 ID   | SLUG                          | SOURCE    | PAGE ROUTE                                        | STATUS

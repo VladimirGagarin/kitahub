@@ -8,6 +8,8 @@ import { shufflingAlgorithms } from "./shuffling";
 import { greedyAlgorithms } from "./greedy";
 import { divideAndConquerAlgorithms } from "./divide-and-conquer";
 import { regressionAlgorithms } from "./regression";
+import { instanceBasedAlgorithms } from "./instance-based";
+import { decisionTreeAlgorithms } from "./decision-tree";
 
 const BASE_KNOWN = [
   ...sortingAlgorithms,
@@ -20,6 +22,8 @@ const BASE_KNOWN = [
   ...greedyAlgorithms,
   ...divideAndConquerAlgorithms,
   ...regressionAlgorithms,
+  ...instanceBasedAlgorithms,
+  ...decisionTreeAlgorithms,
 ];
 
 export const knownAlgorithms = BASE_KNOWN.map((algo) => ({
