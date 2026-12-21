@@ -22,7 +22,26 @@ function parseJsonArray(value) {
 async function requireUser() {
   const session = await auth();
   if (!session?.user?.id) return null;
-  return session.user;
+
+  const sessionUser = session.user;
+  const dbUser = await prisma.user.findUnique({ where: { id: sessionUser.id } });
+  if (dbUser) return { ...sessionUser, id: dbUser.id, email: dbUser.email ?? sessionUser.email };
+
+  const email = String(sessionUser.email || "").trim();
+  if (!email) return sessionUser;
+
+  const reconciled = await prisma.user.upsert({
+    where: { email },
+    create: {
+      id: sessionUser.id,
+      email,
+      name: sessionUser.name ?? null,
+      image: sessionUser.image ?? sessionUser.picture ?? null,
+    },
+    update: {},
+  });
+
+  return { ...sessionUser, id: reconciled.id, email: reconciled.email };
 }
 
 async function requireAdmin() {
