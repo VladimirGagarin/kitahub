@@ -10,6 +10,7 @@ import { divideAndConquerAlgorithms } from "./divide-and-conquer";
 import { regressionAlgorithms } from "./regression";
 import { instanceBasedAlgorithms } from "./instance-based";
 import { decisionTreeAlgorithms } from "./decision-tree";
+import { clusteringAlgorithms } from "./clustering";
 
 const BASE_KNOWN = [
   ...sortingAlgorithms,
@@ -24,6 +25,7 @@ const BASE_KNOWN = [
   ...regressionAlgorithms,
   ...instanceBasedAlgorithms,
   ...decisionTreeAlgorithms,
+  ...clusteringAlgorithms,
 ];
 
 export const knownAlgorithms = BASE_KNOWN.map((algo) => ({

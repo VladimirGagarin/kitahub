@@ -71,4 +71,201 @@ export const decisionTreeAlgorithms = [
       puzzles: [ { category: "logic", scenario: "Which decision tree algorithm uses binary splits and Gini impurity and also supports regression?", options: [{ label: "A", text: "CART" }, { label: "B", text: "ID3" }, { label: "C", text: "KNN" }, { label: "D", text: "Apriori" }], correctLabel: "A", explanation: "CART uses binary splits with Gini/MSE.", vizData: [1, 2, 8, 9], vizSteps: [{ data: [1, 2, 8, 9], highlighted: [1, 2], description: "Binary split point" }] } ],
     },
   },
+  {
+    slug: "chaid-decision-tree", price: 19, name: "CHAID (Decision Tree)", category: "decision-tree", source: "known",
+    description: "Chi-squared Automatic Interaction Detection builds decision trees by using chi-square tests to find statistically significant multiway splits.",
+    timeComplexity: "O(n * m * k)", spaceComplexity: "O(n)", difficulty: "medium",
+    tags: ["supervised", "classification", "tree", "chi-square", "statistics"],
+    code: {
+      pseudocode: `PROCEDURE CHAID(S, features)
+  IF stopping condition THEN RETURN leaf(MAJORITY_LABEL(S)) END IF
+  bestFeature = NULL; bestP = 1
+  FOR each feature F in features DO
+    p = CHI_SQUARE_TEST(S, F, target)
+    IF p < bestP THEN bestP = p; bestFeature = F END IF
+  END FOR
+  IF bestP > alpha THEN RETURN leaf(MAJORITY_LABEL(S)) END IF
+  node = Node(bestFeature)
+  FOR each category v of bestFeature DO
+    node.child[v] = CHAID({x in S | x[F]=v}, features)
+  END FOR
+  RETURN node
+END PROCEDURE`,
+      javascript: `function chiSquare(observed, expected) {
+  let stat = 0;
+  for (let i = 0; i < observed.length; i++) {
+    for (let j = 0; j < observed[i].length; j++) {
+      const e = expected[i][j] || 1e-9;
+      stat += (observed[i][j] - e) ** 2 / e;
+    }
+  }
+  return stat; // compare to chi-square distribution for p-value
+}
+
+function chaidSplit(data, feature, labelKey, alpha = 0.05) {
+  // build contingency table, compute chi-square p-value
+  // split if p < alpha; merge similar categories iteratively
+  return { feature, significant: true };
+}`,
+      python: `from scipy.stats import chi2_contingency
+
+def chaid_split(data, feature, label_key, alpha=0.05):
+    # contingency table: rows=feature categories, cols=target classes
+    categories = sorted(set(r[feature] for r in data))
+    labels = sorted(set(r[label_key] for r in data))
+    table = [[sum(1 for r in data if r[feature]==c and r[label_key]==l) for l in labels] for c in categories]
+    stat, p, _, _ = chi2_contingency(table)
+    return {"feature": feature, "p_value": p, "split": p < alpha}`,
+      cpp: `// CHAID uses chi-square tests to select multiway splits.
+// Build contingency table per feature, compute chi-square statistic and p-value.
+// Split on most significant feature (smallest p) if p < alpha.`,
+      java: `// CHAID: Chi-squared Automatic Interaction Detection.
+// For each categorical feature, test independence with target via chi-square.
+// Choose feature with smallest p-value below alpha and create multiway branches.`,
+    },
+    steps: [
+      { data: [30, 20, 25, 25], highlighted: [0, 1, 2, 3], description: "Build contingency tables for candidate features" },
+      { data: [30, 20, 25, 25], highlighted: [1], description: "Compute chi-square p-values and pick most significant feature" },
+      { data: [30, 20, 25, 25], highlighted: [0, 2, 3], description: "Split into categories (multiway) and recurse" },
+    ],
+    content: {
+      whatItSolves: "CHAID finds splits that are statistically significant, making trees easy to interpret in marketing, medicine, and social science where categorical variables are common.",
+      inputOutput: [ { input: "Categorical features + target labels", output: "Multiway decision tree with chi-square-based splits" } ],
+      howItWorks: "For each feature, form a contingency table against the target and run a chi-square test. Merge non-significant categories, then split on the feature with the strongest significance. Stop when no split passes the alpha threshold.",
+      puzzles: [ { category: "logic", scenario: "You need a decision tree that chooses splits based on statistical significance (chi-square) and can branch into more than two children. Which algorithm?", options: [{ label: "A", text: "CHAID" }, { label: "B", text: "CART" }, { label: "C", text: "Linear Regression" }, { label: "D", text: "K-Means" }], correctLabel: "A", explanation: "CHAID uses chi-square tests and supports multiway splits.", vizData: [10, 10, 10], vizSteps: [{ data: [10, 10, 10], highlighted: [0, 1, 2], description: "Multiway chi-square split" }] } ],
+    },
+  },
+  {
+    slug: "c50-decision-tree", price: 20, name: "C5.0 (Decision Tree)", category: "decision-tree", source: "known",
+    description: "A successor to C4.5 that is faster, more memory-efficient, supports boosting, weighting, and produces smaller trees with winnowing.",
+    timeComplexity: "O(n * m * log n)", spaceComplexity: "O(n)", difficulty: "hard",
+    tags: ["supervised", "classification", "tree", "boosting", "pruning"],
+    code: {
+      pseudocode: `PROCEDURE C50(S, features, trials)
+  weights = INITIALIZE_WEIGHTS(S)
+  trees = []
+  FOR t = 1 TO trials DO
+    tree = BUILDTREE(S, features, weights)  // gain ratio + winnowing
+    PRUNE(tree)
+    err = WEIGHTED_ERROR(tree, S, weights)
+    UPDATE_WEIGHTS(weights, tree, err)       // boosting
+    APPEND(trees, tree)
+  END FOR
+  RETURN WEIGHTED_VOTE(trees)
+END PROCEDURE`,
+      javascript: `function c50Train(data, features, labelKey, trials = 10) {
+  const n = data.length;
+  let weights = Array(n).fill(1 / n);
+  const trees = [];
+  for (let t = 0; t < trials; t++) {
+    const tree = buildTreeC45Style(data, features, labelKey, weights); // winnow + gain ratio
+    const err = weightedError(tree, data, labelKey, weights);
+    if (err <= 0 || err >= 0.5) { trees.push({ tree, weight: 1 }); break; }
+    const beta = err / (1 - err);
+    for (let i = 0; i < n; i++) if (predict(tree, data[i]) === data[i][labelKey]) weights[i] *= beta;
+    const sum = weights.reduce((a,b)=>a+b,0); weights = weights.map(w => w/sum);
+    trees.push({ tree, weight: Math.log((1 - err) / err) });
+  }
+  return trees;
+}`,
+      python: `def c50_train(data, features, label_key, trials=10):
+    n = len(data)
+    weights = [1.0 / n] * n
+    trees = []
+    for _ in range(trials):
+        tree = build_tree_c45_style(data, features, label_key, weights)
+        err = weighted_error(tree, data, label_key, weights)
+        if err <= 0 or err >= 0.5:
+            trees.append((tree, 1.0)); break
+        beta = err / (1 - err)
+        for i, row in enumerate(data):
+            if predict(tree, row) == row[label_key]:
+                weights[i] *= beta
+        s = sum(weights); weights = [w/s for w in weights]
+        trees.append((tree, math.log((1-err)/err)))
+    return trees`,
+      cpp: `// C5.0: boosted C4.5-style trees with winnowing and weighted voting.
+// Faster and more memory-efficient than C4.5; supports boosting trials.`,
+      java: `// C5.0 improves C4.5 with boosting, winnowing, and lower memory use.
+// Build weighted trees over multiple trials and combine by weighted vote.`,
+    },
+    steps: [
+      { data: [10, 10, 10, 10], highlighted: [0], description: "Initialize equal sample weights" },
+      { data: [10, 10, 10, 10], highlighted: [1, 2], description: "Build a C4.5-style tree with winnowing" },
+      { data: [10, 10, 10, 10], highlighted: [3], description: "Boost: reweight misclassified samples and add next tree" },
+    ],
+    content: {
+      whatItSolves: "C5.0 delivers high-accuracy classification with smaller, faster trees than C4.5, making it practical for large datasets and production use.",
+      inputOutput: [ { input: "Labeled tabular data, trials=10", output: "Boosted ensemble of pruned decision trees" } ],
+      howItWorks: "C5.0 extends C4.5 with winnowing (dropping unhelpful features), improved pruning, and adaptive boosting. Each trial focuses on previously misclassified samples and trees vote with confidence weights.",
+      puzzles: [ { category: "logic", scenario: "You like C4.5 but need boosting, faster training, and smaller trees. Which upgrade fits?", options: [{ label: "A", text: "C5.0" }, { label: "B", text: "ID3" }, { label: "C", text: "KNN" }, { label: "D", text: "A*" }], correctLabel: "A", explanation: "C5.0 is the boosted, faster successor to C4.5.", vizData: [5, 5, 5], vizSteps: [{ data: [5, 5, 5], highlighted: [0, 1, 2], description: "Boosted trials combine trees" }] } ],
+    },
+  },
+  {
+    slug: "decision-tree-regression", price: 18, name: "Decision Tree Regression", category: "decision-tree", source: "known",
+    description: "A tree model that predicts continuous values by recursively splitting data to minimize variance or mean squared error in leaf nodes.",
+    timeComplexity: "O(n * m * log n)", spaceComplexity: "O(n)", difficulty: "medium",
+    tags: ["supervised", "regression", "tree", "mse"],
+    code: {
+      pseudocode: `PROCEDURE FitTreeReg(S, features)
+  IF stopping condition THEN RETURN leaf(MEAN(targets in S)) END IF
+  bestFeature, bestThreshold = ARGMIN weighted MSE after split
+  left, right = SPLIT(S, bestFeature, bestThreshold)
+  RETURN Node(bestFeature, bestThreshold, FitTreeReg(left), FitTreeReg(right))
+END PROCEDURE`,
+      javascript: `function mse(values) {
+  const mean = values.reduce((a,b)=>a+b,0) / values.length;
+  return values.reduce((s,v)=> s + (v-mean)**2, 0) / values.length;
+}
+
+function bestSplit(data, features, targetKey) {
+  let best = { score: Infinity };
+  for (const f of features) {
+    const vals = [...new Set(data.map(r=>r[f]))].sort((a,b)=>a-b);
+    for (let i = 0; i < vals.length-1; i++) {
+      const t = (vals[i]+vals[i+1])/2;
+      const left = data.filter(r=>r[f] <= t), right = data.filter(r=>r[f] > t);
+      if (!left.length || !right.length) continue;
+      const score = (left.length/data.length)*mse(left.map(r=>r[targetKey])) +
+                    (right.length/data.length)*mse(right.map(r=>r[targetKey]));
+      if (score < best.score) best = { feature: f, threshold: t, score, left, right };
+    }
+  }
+  return best;
+}`,
+      python: `def mse(values):
+    mean = sum(values) / len(values)
+    return sum((v - mean) ** 2 for v in values) / len(values)
+
+def best_split(data, features, target_key):
+    best = {"score": float("inf")}
+    for f in features:
+        vals = sorted(set(r[f] for r in data))
+        for i in range(len(vals)-1):
+            t = (vals[i] + vals[i+1]) / 2
+            left = [r for r in data if r[f] <= t]
+            right = [r for r in data if r[f] > t]
+            if not left or not right: continue
+            score = (len(left)/len(data))*mse([r[target_key] for r in left]) + \
+                    (len(right)/len(data))*mse([r[target_key] for r in right])
+            if score < best["score"]:
+                best = {"feature": f, "threshold": t, "score": score, "left": left, "right": right}
+    return best`,
+      cpp: `// Regression tree: choose split minimizing weighted MSE of children.
+// Leaf prediction is the mean target value of samples in the leaf.`,
+      java: `// Decision Tree Regression splits to minimize weighted MSE.
+// Predict by returning the mean target value of the reached leaf.`,
+    },
+    steps: [
+      { data: [10, 12, 13, 50, 52], highlighted: [0, 1, 2, 3, 4], description: "Start with all target values in one node" },
+      { data: [10, 12, 13, 50, 52], highlighted: [2, 3], description: "Find split that minimizes weighted MSE" },
+      { data: [10, 12, 13, 50, 52], highlighted: [0, 1, 2], description: "Predict leaf value as mean of samples in leaf" },
+    ],
+    content: {
+      whatItSolves: "Decision Tree Regression models non-linear relationships without assuming a linear form. It is easy to interpret and handles mixed feature types.",
+      inputOutput: [ { input: "Features=[[1],[2],[3],[10],[11]], y=[10,12,13,50,52], predict=[2.5]", output: "~12.5" } ],
+      howItWorks: "At each node, try all feature thresholds and pick the split that minimizes weighted mean squared error of the children. Recurse until max depth or minimum samples is reached. Predict using the leaf mean.",
+      puzzles: [ { category: "logic", scenario: "You need a non-linear regressor that splits data into regions and predicts the average value in each region. Which model?", options: [{ label: "A", text: "Decision Tree Regression" }, { label: "B", text: "K-Means" }, { label: "C", text: "Apriori" }, { label: "D", text: "Binary Search" }], correctLabel: "A", explanation: "Regression trees partition feature space and predict leaf means.", vizData: [10, 12, 13, 50, 52], vizSteps: [{ data: [10, 12, 13, 50, 52], highlighted: [2, 3], description: "Split separates low and high regions" }] } ],
+    },
+  },
 ];

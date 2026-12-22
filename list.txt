@@ -3,7 +3,7 @@ Project: Shelflab / KitAHub
 Total planned: 75
 Batch size: 10
 Batches: 7 + 1 additional generated set
-Current published: 20/75 (batch 1 committed, batch 2 added, business generated added; not deployed)
+Current published: 30/75 (batch 1 committed, batch 2 added, batch 3 added, business generated added; not deployed)
 
 STATUS KEY
 NOT_PUBLISHED = planned only
@@ -74,16 +74,16 @@ ID   | SLUG                          | SOURCE    | PAGE ROUTE                   
 
 BATCH 3 - DECISION TREE + CLUSTERING - 10
 ID   | SLUG                          | SOURCE    | PAGE ROUTE                                        | STATUS
-021  | chaid-decision-tree           | KNOWN     | /algorithms/known/chaid-decision-tree             | NOT_PUBLISHED
-022  | c50-decision-tree             | KNOWN     | /algorithms/known/c50-decision-tree               | NOT_PUBLISHED
-023  | decision-tree-regression      | KNOWN     | /algorithms/known/decision-tree-regression        | NOT_PUBLISHED
-024  | k-means-clustering            | KNOWN     | /algorithms/known/k-means-clustering              | NOT_PUBLISHED
-025  | k-medoids-clustering          | KNOWN     | /algorithms/known/k-medoids-clustering            | NOT_PUBLISHED
-026  | agglomerative-hierarchical-clustering | KNOWN | /algorithms/known/agglomerative-hierarchical-clustering | NOT_PUBLISHED
-027  | divisive-hierarchical-clustering | KNOWN | /algorithms/known/divisive-hierarchical-clustering | NOT_PUBLISHED
-028  | dbscan-clustering             | KNOWN     | /algorithms/known/dbscan-clustering               | NOT_PUBLISHED
-029  | optics-clustering             | KNOWN     | /algorithms/known/optics-clustering               | NOT_PUBLISHED
-030  | mean-shift-clustering         | KNOWN     | /algorithms/known/mean-shift-clustering           | NOT_PUBLISHED
+021  | chaid-decision-tree           | KNOWN     | /algorithms/known/chaid-decision-tree             | ADDED
+022  | c50-decision-tree             | KNOWN     | /algorithms/known/c50-decision-tree               | ADDED
+023  | decision-tree-regression      | KNOWN     | /algorithms/known/decision-tree-regression        | ADDED
+024  | k-means-clustering            | KNOWN     | /algorithms/known/k-means-clustering              | ADDED
+025  | k-medoids-clustering          | KNOWN     | /algorithms/known/k-medoids-clustering            | ADDED
+026  | agglomerative-hierarchical-clustering | KNOWN | /algorithms/known/agglomerative-hierarchical-clustering | ADDED
+027  | divisive-hierarchical-clustering | KNOWN | /algorithms/known/divisive-hierarchical-clustering | ADDED
+028  | dbscan-clustering             | KNOWN     | /algorithms/known/dbscan-clustering               | ADDED
+029  | optics-clustering             | KNOWN     | /algorithms/known/optics-clustering               | ADDED
+030  | mean-shift-clustering         | KNOWN     | /algorithms/known/mean-shift-clustering           | ADDED
 
 BATCH 4 - CLUSTERING + ASSOCIATION RULE LEARNING - 10
 ID   | SLUG                          | SOURCE    | PAGE ROUTE                                        | STATUS
@@ -169,3 +169,4 @@ Do not expose custom-data execution for these entries until a matching computeRe
 PUBLISHED LOG
 DATE | BATCH | IDS     | COMMIT | ROUTES_CHECKED | STATUS
 (none yet)
+
